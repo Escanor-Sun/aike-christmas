@@ -16,7 +16,7 @@
     margin: 0;
     overflow: hidden;
     background:
-      radial-gradient(120% 90% at 50% 42%, #0a1f14 0%, #04120b 46%, #010403 100%);
+      radial-gradient(115% 88% at 50% 40%, #071510 0%, #030b07 48%, #010302 100%);
     font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
     color: #e8e6df;
     touch-action: none;
@@ -29,7 +29,7 @@
   #scene { z-index: 2; }
   #vignette {
     position: fixed; inset: 0; z-index: 3; pointer-events: none;
-    background: radial-gradient(90% 75% at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%);
+    background: radial-gradient(92% 78% at 50% 48%, transparent 62%, rgba(0,0,0,.42) 100%);
   }
 
   header {
@@ -39,25 +39,34 @@
     opacity: 0; animation: fadeDown 1.6s ease .35s forwards;
   }
   h1 {
-    margin: 0; font-weight: 500; line-height: 1.05;
-    font-size: clamp(38px, 7.2vw, 68px);
-    letter-spacing: .14em; text-indent: .14em;
-    background: linear-gradient(180deg, #f6e7bd 0%, #ecd29a 45%, #cfa75e 100%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: #ecd29a;
-    filter: drop-shadow(0 0 14px rgba(236,210,154,.22));
+    margin: 0; font-weight: 500; line-height: 1.08;
+    font-size: clamp(36px, 6.6vw, 62px);
+    letter-spacing: .2em; text-indent: .2em;
+    color: #e2cb9a;
+  }
+  .rule {
+    margin: 14px auto 0; width: min(210px, 44vw);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .rule::before, .rule::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,164,92,.55));
+  }
+  .rule::after { background: linear-gradient(90deg, rgba(201,164,92,.55), transparent); }
+  .rule i {
+    width: 5px; height: 5px; flex: none;
+    background: #c9a45c; transform: rotate(45deg);
   }
   .to {
-    margin-top: 10px;
-    font-size: clamp(19px, 3.4vw, 27px);
-    font-style: italic; letter-spacing: .22em; text-indent: .22em;
-    color: rgba(232,234,238,.92);
-    text-shadow: 0 0 12px rgba(200,215,235,.25);
+    margin-top: 12px;
+    font-size: clamp(17px, 3vw, 24px);
+    font-style: italic; letter-spacing: .26em; text-indent: .26em;
+    color: rgba(214,219,226,.88);
   }
 
   #starWrap {
     position: fixed; z-index: 4; left: 50%; top: 19%;
-    width: clamp(36px, 6.4vh, 56px); aspect-ratio: 1;
+    width: clamp(30px, 5.4vh, 46px); aspect-ratio: 1;
     transform: translate(-50%, -50%);
     perspective: 420px; pointer-events: none;
     opacity: 0; transition: opacity 1.4s ease;
@@ -65,7 +74,7 @@
   #starWrap.on { opacity: 1; }
   #starTwinkle { width: 100%; height: 100%; animation: twinkle 2.6s ease-in-out infinite; }
   #starSpin { width: 100%; height: 100%; transform-style: preserve-3d; animation: starSpin 7s linear infinite; }
-  #starSpin svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 10px rgba(246,231,189,.75)) drop-shadow(0 0 26px rgba(236,210,154,.35)); }
+  #starSpin svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 5px rgba(226,203,154,.45)); }
   @keyframes starSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
   @keyframes twinkle { 0%,100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.09); opacity: 1; } }
   @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
@@ -75,18 +84,17 @@
     position: fixed; z-index: 5; pointer-events: none;
     right: max(22px, 4vw);
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 52px);
-    font-size: clamp(19px, 3.2vw, 26px);
-    font-style: italic; letter-spacing: .18em;
-    color: rgba(232,234,238,.9);
-    text-shadow: 0 0 12px rgba(200,215,235,.22);
+    font-size: clamp(17px, 2.9vw, 23px);
+    font-style: italic; letter-spacing: .22em;
+    color: rgba(214,219,226,.85);
     opacity: 0; animation: fadeUp 1.4s ease .9s forwards;
   }
   .hint {
     position: fixed; z-index: 5; left: 0; right: 0; pointer-events: none;
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
     text-align: center;
-    font-size: 13px; letter-spacing: .42em; text-indent: .42em;
-    color: rgba(220,225,232,.78);
+    font-size: 11px; letter-spacing: .52em; text-indent: .52em;
+    color: rgba(205,212,220,.55);
     opacity: 0; animation: fadeUp 1.4s ease 1.2s forwards;
   }
   .hint .touch { display: none; }
@@ -107,6 +115,7 @@
 
 <header id="head">
   <h1>Merry Christmas</h1>
+  <div class="rule" aria-hidden="true"><i></i></div>
   <div class="to" id="toLine">To: xxx</div>
 </header>
 
@@ -115,9 +124,9 @@
     <svg viewBox="0 0 100 100">
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fdf3d3"/>
-          <stop offset=".55" stop-color="#f0d79c"/>
-          <stop offset="1" stop-color="#d9b267"/>
+          <stop offset="0" stop-color="#f3e3ba"/>
+          <stop offset=".55" stop-color="#e0c48c"/>
+          <stop offset="1" stop-color="#c19a55"/>
         </linearGradient>
       </defs>
       <polygon fill="url(#sg)" points="50,2 61.8,36.1 98,36.6 69.1,58.2 79.4,93.4 50,72.6 20.6,93.4 30.9,58.2 2,36.6 38.2,36.1"/>
@@ -196,25 +205,26 @@
     "  sy = uCenter.y + (sy - uCenter.y) * persp;",
     "  if (aKind > 1.5) sy += rp.z * uTreeR * 0.14;", /* ground ring ellipse */
     "  gl_Position = vec4(sx / uRes.x * 2.0 - 1.0, 1.0 - sy / uRes.y * 2.0, 0.0, 1.0);",
-    "  float tw = 0.82 + 0.18 * sin(uTime * (1.1 + fract(aSeed * 7.31) * 1.7) + aSeed * 40.0);",
-    "  float bright = 0.74 + 0.88 * (depth * 0.5 + 0.5);",
+    "  float tw = 0.91 + 0.09 * sin(uTime * (0.9 + fract(aSeed * 7.31) * 1.3) + aSeed * 40.0);",
+    "  float bright = 0.6 + 0.68 * (depth * 0.5 + 0.5);",
     "  float alpha = smoothstep(0.0, 0.14, p);",
     "  float sizeMul = 1.0;",
     "  if (aKind > 0.5 && aKind < 1.5) {",            /* golden spiral */
     "    float edge = uSpiral * 1.12;",
     "    alpha *= 1.0 - smoothstep(edge - 0.09, edge, aT);",
-    "    float flow = 0.72 + 0.5 * pow(0.5 + 0.5 * sin(aT * 34.0 - uTime * 3.2), 2.0);",
+    "    float flow = 0.86 + 0.3 * pow(0.5 + 0.5 * sin(aT * 34.0 - uTime * 2.6), 2.0);",
     "    float headGlow = exp(-abs(aT - edge) * 16.0) * step(0.001, uSpiral) * step(uSpiral, 0.999);",
-    "    bright *= flow + headGlow * 1.1;",
-    "    sizeMul = 1.0 + headGlow * 0.9;",
-    "    alpha *= mix(0.16, 1.0, depth * 0.5 + 0.5);",
+    "    bright *= flow + headGlow * 0.55;",
+    "    sizeMul = 1.0 + headGlow * 0.45;",
+    "    alpha *= mix(0.10, 1.0, depth * 0.5 + 0.5);",
     "    if (uPass < 0.5 && depth >= 0.0) alpha = 0.0;",
     "    if (uPass > 0.5 && depth < 0.0) alpha = 0.0;",
     "  } else if (uPass > 0.5) {",
     "    alpha = 0.0;",
     "  }",
-    "  if (aKind > 1.5) { alpha *= smoothstep(0.72, 1.0, uIntro) * 0.85; bright *= 0.9; }",
-    "  vColor = aColor * bright * tw;",
+    "  if (aKind > 1.5) { alpha *= smoothstep(0.72, 1.0, uIntro) * 0.6; bright *= 0.75; }",
+    "  vec3 c = aColor * bright * tw;",
+    "  vColor = mix(c, vec3(0.012, 0.04, 0.028), (1.0 - (depth * 0.5 + 0.5)) * 0.42);",
     "  vAlpha = alpha;",
     "  float px = aSize * sizeMul * persp * uDpr * clamp(uTreeH / 620.0, 0.78, 1.30);",
     "  gl_PointSize = alpha <= 0.001 ? 0.0 : max(px, 1.0);",
@@ -229,7 +239,7 @@
     "  if (vAlpha <= 0.001) discard;",
     "  vec2 d = gl_PointCoord - 0.5;",
     "  float r = length(d);",
-    "  float a = smoothstep(0.5, 0.40, r) * vAlpha;", /* crisp disc, ~1px edge */
+    "  float a = smoothstep(0.5, 0.455, r) * vAlpha;", /* hard-edged disc, no halo */
     "  if (a <= 0.001) discard;",
     "  gl_FragColor = vec4(vColor, a);",
     "}"
@@ -257,9 +267,9 @@
 
   /* ---------------- particle generation ---------------- */
   var isSmall = Math.min(window.innerWidth, window.innerHeight) < 620;
-  var TREE_N = isSmall ? 9200 : 8200;
-  var SPIRAL_N = isSmall ? 950 : 1300;
-  var RING_N = isSmall ? 420 : 650;
+  var TREE_N = isSmall ? 16800 : 19000;
+  var SPIRAL_N = isSmall ? 1900 : 2400;
+  var RING_N = isSmall ? 800 : 1100;
   var N = TREE_N + SPIRAL_N + RING_N;
 
   var start = new Float32Array(N * 3);
@@ -274,9 +284,9 @@
   function hex(h) {
     return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
   }
-  var GREENS = ["#11603e", "#147a4d", "#1b9159", "#23a866", "#2fbf71", "#46d483", "#6fe3a1"].map(hex);
-  var MINT = hex("#b8f4cf"), GOLD = hex("#f2d488"), GOLD2 = hex("#d9a94f"),
-      RED = hex("#e5484d"), SILVER = hex("#e8ecf2"), TRUNK = hex("#6b4a2b");
+  var GREENS = ["#0b2e1f", "#0f3a28", "#134631", "#17543a", "#1c6344", "#23734f", "#2c855c"].map(hex);
+  var MINT = hex("#7fb894"), GOLD = hex("#e0c48c"), GOLD2 = hex("#c19a55"),
+      RED = hex("#a83236"), SILVER = hex("#ccd3db"), TRUNK = hex("#4a3421");
 
   function treeRadius(y) { return Math.pow(Math.max(0, 1 - y), 0.88); }
   function put(i, tx, ty, tz, col, sz, k, t, dly) {
@@ -287,7 +297,7 @@
     start[i * 3] = Math.cos(a) * rr;
     start[i * 3 + 1] = -0.05 + Math.random() * 1.3;
     start[i * 3 + 2] = Math.sin(a) * rr;
-    var j = 0.9 + Math.random() * 0.2;
+    var j = 0.72 + Math.random() * 0.42;
     color[i * 3] = col[0] * j; color[i * 3 + 1] = col[1] * j; color[i * 3 + 2] = col[2] * j;
     size[i] = sz; seed[i] = Math.random() * 100;
     kind[i] = k; tval[i] = t; delay[i] = dly;
@@ -298,28 +308,29 @@
     roll = Math.random();
     if (roll < 0.008) {                       /* trunk */
       y = Math.random() * 0.055; ang = Math.random() * Math.PI * 2; r = Math.random() * 0.05;
-      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, TRUNK, 1.7 + Math.random() * 1.0, 0, 0, Math.random() * 0.2);
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, TRUNK, 1.2 + Math.random() * 0.8, 0, 0, Math.random() * 0.2);
       continue;
     }
     y = 1 - Math.sqrt(1 - Math.random());     /* denser toward the wide base */
     y = Math.min(0.995, y * 0.995 + 0.004);
-    layer = (y * 10) % 1;                     /* tiered branches */
-    tier = 0.84 + 0.30 * Math.pow(1 - layer, 1.6);
-    rMax = treeRadius(y) * tier;
+    layer = (y * 13) % 1;                     /* fine tiered branches */
+    tier = 0.86 + 0.26 * Math.pow(1 - layer, 1.9);
     ang = Math.random() * Math.PI * 2;
-    if (roll < 0.055) {                       /* ornaments on the surface */
-      r = rMax * (0.96 + Math.random() * 0.07);
-      col = Math.random() < 0.45 ? GOLD : (Math.random() < 0.55 ? RED : SILVER);
-      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 3.4 + Math.random() * 1.6, 0, 0, 0.1 + Math.random() * 0.4);
-    } else if (roll < 0.16) {                 /* bright branch tips */
+    /* organic lobed silhouette instead of a perfect cone */
+    rMax = treeRadius(y) * tier * (1 + 0.045 * Math.sin(ang * 9 + y * 34) + 0.03 * Math.sin(ang * 17 - y * 55));
+    if (roll < 0.038) {                       /* ornaments on the surface, sparing */
+      r = rMax * (0.97 + Math.random() * 0.06);
+      col = Math.random() < 0.5 ? GOLD : (Math.random() < 0.5 ? RED : SILVER);
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 2.3 + Math.random() * 1.1, 0, 0, 0.1 + Math.random() * 0.4);
+    } else if (roll < 0.15) {                 /* lit branch tips, slight droop */
       r = rMax * (0.9 + Math.random() * 0.13);
-      col = Math.random() < 0.72 ? GREENS[5 + (Math.random() < 0.5 ? 1 : 0)] : MINT;
-      put(i, Math.cos(ang) * r, y - 0.006, Math.sin(ang) * r, col, 2.2 + Math.random() * 1.6, 0, 0, Math.random() * 0.45);
+      col = Math.random() < 0.8 ? GREENS[5 + (Math.random() < 0.5 ? 1 : 0)] : MINT;
+      put(i, Math.cos(ang) * r, y - 0.004 - r * 0.012, Math.sin(ang) * r, col, 1.3 + Math.random() * 1.0, 0, 0, Math.random() * 0.45);
     } else {                                  /* foliage volume, surface-biased */
-      r = rMax * (0.30 + 0.70 * Math.pow(Math.random(), 0.55));
-      var gi = Math.min(GREENS.length - 1, Math.floor(Math.pow(Math.random(), 1.35) * GREENS.length));
+      r = rMax * (0.22 + 0.78 * Math.pow(Math.random(), 0.5));
+      var gi = Math.min(GREENS.length - 1, Math.floor(Math.pow(Math.random(), 1.5) * GREENS.length));
       col = GREENS[gi];
-      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 2.0 + Math.random() * 1.9, 0, 0, Math.random() * 0.45);
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 1.15 + Math.random() * 1.15, 0, 0, Math.random() * 0.45);
     }
   }
 
@@ -333,9 +344,9 @@
     ang = strand * Math.PI + t * Math.PI * 2 * 2.7;
     r = treeRadius(y) * 0.99 + 0.032 + (Math.random() - 0.5) * 0.022;
     col = Math.random() < 0.6 ? GOLD : GOLD2;
-    var sparkle = Math.random() < 0.08;
-    put(idx, Math.cos(ang) * r, y + (Math.random() - 0.5) * 0.008, Math.sin(ang) * r,
-        col, sparkle ? 3.8 + Math.random() * 1.1 : 1.8 + Math.random() * 1.2, 1, t, 0);
+    var sparkle = Math.random() < 0.05;
+    put(idx, Math.cos(ang) * r, y + (Math.random() - 0.5) * 0.006, Math.sin(ang) * r,
+        col, sparkle ? 2.6 + Math.random() * 0.8 : 1.15 + Math.random() * 0.85, 1, t, 0);
     /* spiral is born in place, revealed by uSpiral */
     start[idx * 3] = target[idx * 3]; start[idx * 3 + 1] = target[idx * 3 + 1]; start[idx * 3 + 2] = target[idx * 3 + 2];
   }
@@ -346,7 +357,7 @@
     ang = Math.random() * Math.PI * 2;
     r = 0.62 + Math.pow(Math.random(), 1.6) * 0.46;
     col = Math.random() < 0.55 ? GOLD2 : GREENS[3];
-    put(ri, Math.cos(ang) * r, 0.002, Math.sin(ang) * r, col, 1.1 + Math.random() * 1.4, 2, 0, 0.25 + Math.random() * 0.3);
+    put(ri, Math.cos(ang) * r, 0.002, Math.sin(ang) * r, col, 0.8 + Math.random() * 0.9, 2, 0, 0.25 + Math.random() * 0.3);
   }
 
   function buffer(data, name, comps) {
@@ -371,18 +382,18 @@
   /* ---------------- snow (2D, behind the tree) ---------------- */
   var flakes = [];
   function makeSnow(w, h) {
-    var n = Math.round(Math.min(190, Math.max(80, w * h / 9000)));
+    var n = Math.round(Math.min(150, Math.max(64, w * h / 11500)));
     flakes = [];
     for (var k = 0; k < n; k++) {
       var c = Math.random();
       flakes.push({
         x: Math.random() * w, y: Math.random() * h,
-        r: 0.7 + Math.random() * 1.9,
-        v: 14 + Math.random() * 34,
-        sway: 8 + Math.random() * 22,
+        r: 0.55 + Math.random() * 1.35,
+        v: 12 + Math.random() * 28,
+        sway: 8 + Math.random() * 20,
         ph: Math.random() * Math.PI * 2,
-        a: 0.25 + Math.random() * 0.6,
-        col: c < 0.72 ? "232,236,242" : (c < 0.88 ? "240,215,156" : "190,214,240")
+        a: 0.16 + Math.random() * 0.44,
+        col: c < 0.8 ? "222,228,236" : (c < 0.92 ? "226,203,154" : "188,205,226")
       });
     }
   }
@@ -415,7 +426,7 @@
     topY = Math.max(H * 0.185, headBottom + H * 0.055);
     baseY = H - Math.max(112, H * 0.14);
     treeH = Math.max(240, baseY - topY);
-    treeR = Math.min(W * 0.385, treeH * 0.40);
+    treeR = Math.min(W * 0.365, treeH * 0.375);
     starWrap.style.top = (topY - treeH * 0.012) + "px";
     makeSnow(W, H);
   }
