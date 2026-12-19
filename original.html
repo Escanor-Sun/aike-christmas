@@ -942,7 +942,7 @@
       <button type="button" class="orn-btn" data-orn="chick" aria-pressed="false"><i class="orn-check">✓</i>
         <svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13.4" rx="7.4" ry="7.8" fill="#ffd94d"/><path d="M10 6.2c-.4-1.8.6-3 2-3.4.2 1.4-.4 2.6-2 3.4Zm2.6-.4c.4-1.8 1.8-2.6 3.2-2.4-.4 1.4-1.4 2.2-3.2 2.4Z" fill="#ffdf6b"/><circle cx="9.4" cy="12" r="1.15" fill="#33240a"/><circle cx="14.6" cy="12" r="1.15" fill="#33240a"/><path d="m9.6 14.6 2.4-1.3 2.4 1.3-2.4 1.9-2.4-1.9Z" fill="#ff8a2a"/><ellipse cx="6.6" cy="15" rx="1.5" ry=".9" fill="#ff8296" opacity=".65"/><ellipse cx="17.4" cy="15" rx="1.5" ry=".9" fill="#ff8296" opacity=".65"/></svg><span>小鸡</span></button>
       <button type="button" class="orn-btn" data-orn="nailong" aria-pressed="false"><i class="orn-check">✓</i>
-        <svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13.6" rx="7.6" ry="7.4" fill="#ffe9a8"/><ellipse cx="12" cy="16.6" rx="4" ry="3.4" fill="#fffdf2"/><path d="M7.6 7.4c-.6-1.6.2-3 1.6-3.6.4 1.2-.2 2.6-1.6 3.6Zm8.8 0c.6-1.6-.2-3-1.6-3.6-.4 1.2.2 2.6 1.6 3.6Z" fill="#f5b93e"/><path d="M4.8 12.4a7.4 7.4 0 0 1 14.4 0" stroke="#5a4632" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="3.4" y="11.6" width="3" height="4.6" rx="1.5" fill="#5a4632"/><rect x="17.6" y="11.6" width="3" height="4.6" rx="1.5" fill="#5a4632"/><circle cx="9.5" cy="12.4" r="1.1" fill="#33240a"/><circle cx="14.5" cy="12.4" r="1.1" fill="#33240a"/><ellipse cx="7" cy="14.6" rx="1.4" ry=".85" fill="#ffabbe" opacity=".8"/><ellipse cx="17" cy="14.6" rx="1.4" ry=".85" fill="#ffabbe" opacity=".8"/><path d="M10.6 15c.8.7 2 .7 2.8 0" stroke="#8a5a10" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg><span>奶龙</span></button>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6c.1-1 .7-1.6 1.6-1.8-.1.9-.7 1.5-1.6 1.8Z" fill="#f5a623"/><path d="M12 3.2c2 0 3.4 1.2 3.5 3 .1 1.3 1.6 2 2 3.9.5 2.4.4 5.6-.6 7.9-.7 1.6-1.9 2.4-4.9 2.4s-4.2-.8-4.9-2.4c-1-2.3-1.1-5.5-.6-7.9.4-1.9 1.9-2.6 2-3.9.1-1.8 1.5-3 3.5-3Z" fill="#ffc61a"/><ellipse cx="12" cy="16.6" rx="3.9" ry="3.6" fill="#ffefcf"/><path d="M7.4 10.6c2.8 1.8 6.4 1.8 9.2 0M16.6 9.8c-2.8 1.8-6.4 1.8-9.2 0" stroke="#f7ad12" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="10.2" cy="6.6" r=".75" fill="#2b1d05"/><circle cx="13.8" cy="6.6" r=".75" fill="#2b1d05"/><path d="M11.3 7.8c.5.4 1 .4 1.4 0" stroke="#8a5a10" stroke-width=".9" fill="none" stroke-linecap="round"/></svg><span>奶龙</span></button>
       <button type="button" class="orn-btn" data-orn="minion" aria-pressed="false"><i class="orn-check">✓</i>
         <svg viewBox="0 0 24 24" fill="none"><rect x="5.4" y="2.8" width="13.2" height="18.4" rx="6.6" fill="#ffd94d"/><path d="M5.4 15.2h13.2v-.6a6.6 6.6 0 0 1-13.2 0v.6Z" fill="#2f639f"/><rect x="8.6" y="12.6" width="6.8" height="4.4" rx="1" fill="#2f639f"/><rect x="5.4" y="6.4" width="13.2" height="3.4" fill="#23262e"/><circle cx="9.6" cy="8.1" r="2.5" fill="#e8eef4"/><circle cx="14.4" cy="8.1" r="2.5" fill="#e8eef4"/><circle cx="9.6" cy="8.1" r="1.05" fill="#5a3a16"/><circle cx="14.4" cy="8.1" r="1.05" fill="#5a3a16"/><path d="M9.4 11.8c1.6 1.3 3.6 1.3 5.2 0" stroke="#6b4a08" stroke-width="1.3" stroke-linecap="round"/></svg><span>小黄人</span></button>
     </div>
@@ -1884,9 +1884,9 @@
           var pinch = (1 - 0.38 * easeInOut(clamp01((sB - 0.72) / 0.28))) *
             (1 - 0.38 * easeInOut(clamp01((frac - 0.9) / 0.1)));
           ctx.strokeStyle = "rgba(" + (pass === 2 ? "255,250,240" : tr.rgb) + "," +
-            (pass === 0 ? alpha * 0.07 : pass === 1 ? alpha * 0.34 : alpha * 0.72) + ")";
-          ctx.lineWidth = (Math.pow(frac, 0.7) * 4.6 + 0.6) * scale * pinch *
-            (pass === 0 ? 3.4 : pass === 1 ? 1.5 : 0.55);
+            (pass === 0 ? alpha * 0.11 : pass === 1 ? alpha * 0.44 : alpha * 0.8) + ")";
+          ctx.lineWidth = (Math.pow(frac, 0.7) * 6.4 + 0.8) * scale * pinch *
+            (pass === 0 ? 5.4 : pass === 1 ? 2.4 : 0.85);
           ctx.beginPath();
           for (var k = 0; k <= 4; k++) {
             var pt = trailPoint(tr, Math.max(0, sA + (sB - sA) * (k / 4)), g);
@@ -1897,12 +1897,12 @@
       }
       /* sparkles shed along the tail + a bright head flare, centred
          exactly on the head so glow and thread never part company */
-      for (var si = 1; si <= 10; si++) {
+      for (var si = 1; si <= 16; si++) {
         var ss = head - si * 0.036 * (tailLen / 0.44);
         if (ss <= 0) break;
         var sp = trailPoint(tr, ss, g);
         var size = (5 + 7 * hash01(si * 3 + tr.phase * 10)) * scale;
-        ctx.globalAlpha = 0.34 * fade * (1 - si / 11) * trailDepthAlpha(sp.depth);
+        ctx.globalAlpha = 0.42 * fade * (1 - si / 17) * trailDepthAlpha(sp.depth);
         ctx.drawImage(trailSprites[tr.sprite], sp.x - size / 2, sp.y - size / 2, size, size);
       }
       var hp = trailPoint(tr, head, g);
@@ -1929,7 +1929,7 @@
        releases its grains into the tree */
     var coreA = bt < 0 ? grow : Math.exp(-bt * 1.4);
     if (bt < 1.15) {
-      for (var i = 0; i < 150; i++) {
+      for (var i = 0; i < 260; i++) {
         var h1 = hash01(i * 1.37 + 4.2), h2 = hash01(i * 2.91 + 8.6);
         var qRaw = h1 + (t - 2.2) / (1.5 + h2 * 1.0);
         var q = qRaw - Math.floor(qRaw);
@@ -2090,7 +2090,7 @@
   function drawStarStreamCPU(g, t) {
     var st = streamState(t);
     if (!st || st.stream <= 0.01) return;
-    for (var i = 0; i < 340; i++) {
+    for (var i = 0; i < 560; i++) {
       var h1 = hash01(i * 1.37 + 11.3), h2 = hash01(i * 2.91 + 4.7);
       var qRaw = h1 + t / (3.4 + h2 * 2.2);
       var q = qRaw - Math.floor(qRaw);
@@ -2524,106 +2524,83 @@
     ctx.restore();
   }
 
-  /* 奶龙挂饰: round chubby milk-yellow dragon wearing a headset,
-     holding a tiny laptop — the office look, hanging on the tree */
+  /* 奶龙挂饰 — exactly the reference figure: pear-shaped saturated
+     golden-yellow body, small round head merging into a big round
+     belly, huge cream belly patch, thick arms crossed over the chest
+     （抱臂）, tiny dot eyes, tiny mouth, one small sprout on top.
+     No headset, no laptop, no side horns, no tail, no feet. */
   function drawNailong(f, time) {
-    var s = f.pix * 1.12, w = s * 0.92;
-    var x = f.px, y = f.py + Math.sin(time * 1.5 + f.phase) * s * 0.025;
+    var s = f.pix * 1.28, w = s * 0.80;
+    var x = f.px, y = f.py + Math.sin(time * 1.5 + f.phase) * s * 0.02;
     drawHanger(x, y, s);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(time * 1.25 + f.phase) * 0.045);
-    ctx.shadowColor = "rgba(255,205,90,.6)"; ctx.shadowBlur = s * 0.22;
-    /* little tail curling out */
-    ctx.strokeStyle = "#f5c65c"; ctx.lineWidth = s * 0.09; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.38, s * 0.34);
-    ctx.quadraticCurveTo(w * 0.66, s * 0.42, w * 0.60, s * 0.16);
-    ctx.stroke();
-    ctx.fillStyle = "#ffabbe";
-    ctx.beginPath(); ctx.arc(w * 0.60, s * 0.14, s * 0.055, 0, Math.PI * 2); ctx.fill();
-    /* feet */
-    ctx.fillStyle = "#f5b93e";
-    ctx.beginPath(); ctx.ellipse(-w * 0.22, s * 0.5, w * 0.15, s * 0.05, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(w * 0.22, s * 0.5, w * 0.15, s * 0.05, 0, 0, Math.PI * 2); ctx.fill();
-    /* chubby body */
-    var grad = ctx.createRadialGradient(-w * 0.24, -s * 0.3, s * 0.08, 0, 0, s * 0.74);
-    grad.addColorStop(0, "#fffdf2"); grad.addColorStop(0.5, "#ffe9a8"); grad.addColorStop(1, "#f5b93e");
-    ctx.beginPath(); ctx.ellipse(0, 0, w / 2, s / 2, 0, 0, Math.PI * 2);
-    ctx.fillStyle = grad; ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(time * 1.25 + f.phase) * 0.04);
+    function bodyPath() {
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.50);
+      ctx.bezierCurveTo(w * 0.20, -s * 0.50, w * 0.31, -s * 0.40, w * 0.32, -s * 0.27);
+      ctx.bezierCurveTo(w * 0.33, -s * 0.16, w * 0.47, -s * 0.07, w * 0.50, s * 0.09);
+      ctx.bezierCurveTo(w * 0.53, s * 0.29, w * 0.46, s * 0.48, w * 0.30, s * 0.50);
+      ctx.lineTo(-w * 0.30, s * 0.50);
+      ctx.bezierCurveTo(-w * 0.46, s * 0.48, -w * 0.53, s * 0.29, -w * 0.50, s * 0.09);
+      ctx.bezierCurveTo(-w * 0.47, -s * 0.07, -w * 0.33, -s * 0.16, -w * 0.32, -s * 0.27);
+      ctx.bezierCurveTo(-w * 0.31, -s * 0.40, -w * 0.20, -s * 0.50, 0, -s * 0.50);
+      ctx.closePath();
+    }
+    /* sprout / tiny horn on top centre */
+    ctx.strokeStyle = "#f5a623"; ctx.lineWidth = Math.max(1.6, s * 0.045); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -s * 0.49);
+    ctx.quadraticCurveTo(s * 0.015, -s * 0.58, s * 0.07, -s * 0.60); ctx.stroke();
+    ctx.fillStyle = "#ffd23e";
+    ctx.beginPath(); ctx.ellipse(s * 0.085, -s * 0.605, s * 0.045, s * 0.028, -0.5, 0, Math.PI * 2); ctx.fill();
+    /* body */
+    ctx.shadowColor = "rgba(255,190,40,.55)"; ctx.shadowBlur = s * 0.2;
+    var grad = ctx.createRadialGradient(-w * 0.22, -s * 0.34, s * 0.06, 0, s * 0.05, s * 0.78);
+    grad.addColorStop(0, "#ffe873"); grad.addColorStop(0.42, "#ffc61a");
+    grad.addColorStop(0.8, "#f7ad12"); grad.addColorStop(1, "#eda00a");
+    bodyPath(); ctx.fillStyle = grad; ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(190,130,20,.42)"; ctx.lineWidth = Math.max(1, s * 0.024); ctx.stroke();
-    /* white belly */
-    ctx.beginPath(); ctx.ellipse(0, s * 0.24, w * 0.31, s * 0.25, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,253,242,.94)"; ctx.fill();
-    ctx.strokeStyle = "rgba(220,175,90,.5)"; ctx.lineWidth = Math.max(0.8, s * 0.018);
-    [-0.02, 0.1, 0.22].forEach(function (off) {
-      ctx.beginPath();
-      ctx.arc(0, s * (0.24 + off), w * (0.24 - Math.abs(off) * 0.3), Math.PI * 0.15, Math.PI * 0.85);
-      ctx.stroke();
-    });
-    /* tiny horns */
-    ctx.fillStyle = "#f5b93e";
+    ctx.save(); bodyPath(); ctx.clip();
+    /* side shading for roundness */
+    var shade = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+    shade.addColorStop(0, "rgba(160,90,0,.20)"); shade.addColorStop(0.28, "rgba(160,90,0,0)");
+    shade.addColorStop(0.74, "rgba(160,90,0,0)"); shade.addColorStop(1, "rgba(160,90,0,.28)");
+    ctx.fillStyle = shade; ctx.fillRect(-w / 2, -s / 2, w, s);
+    /* huge cream belly, lower half */
+    var belly = ctx.createRadialGradient(-w * 0.1, s * 0.2, s * 0.05, 0, s * 0.32, s * 0.42);
+    belly.addColorStop(0, "#fffaf0"); belly.addColorStop(0.65, "#ffefcf"); belly.addColorStop(1, "#ffe0a6");
+    ctx.beginPath(); ctx.ellipse(0, s * 0.34, w * 0.385, s * 0.285, 0, 0, Math.PI * 2);
+    ctx.fillStyle = belly; ctx.fill();
+    ctx.strokeStyle = "rgba(210,150,50,.35)"; ctx.lineWidth = Math.max(0.8, s * 0.016);
+    ctx.beginPath(); ctx.ellipse(0, s * 0.34, w * 0.385, s * 0.285, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    /* glossy highlight */
+    ctx.beginPath(); ctx.ellipse(-w * 0.24, -s * 0.3, w * 0.1, s * 0.16, 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.34)"; ctx.fill();
+    ctx.restore();
+    bodyPath();
+    ctx.strokeStyle = "rgba(175,105,0,.4)"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.stroke();
+    /* thick arms crossed over the chest （抱臂） — the signature pose */
+    ctx.lineCap = "round";
+    function arm(x0, y0, cx2, cy2, x1, y1) {
+      ctx.strokeStyle = "rgba(175,105,0,.38)"; ctx.lineWidth = s * 0.155;
+      ctx.beginPath(); ctx.moveTo(x0, y0 + s * 0.012); ctx.quadraticCurveTo(cx2, cy2 + s * 0.012, x1, y1 + s * 0.012); ctx.stroke();
+      var ag = ctx.createLinearGradient(x0, y0, x1, y1);
+      ag.addColorStop(0, "#ffd23e"); ag.addColorStop(0.55, "#ffc61a"); ag.addColorStop(1, "#f7ad12");
+      ctx.strokeStyle = ag; ctx.lineWidth = s * 0.135;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx2, cy2, x1, y1); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = s * 0.032;
+      ctx.beginPath(); ctx.moveTo(x0, y0 - s * 0.038); ctx.quadraticCurveTo(cx2, cy2 - s * 0.038, x1, y1 - s * 0.038); ctx.stroke();
+    }
+    arm(-w * 0.40, -s * 0.015, -w * 0.04, s * 0.115, w * 0.30, s * 0.045);
+    arm(w * 0.40, -s * 0.045, w * 0.04, s * 0.085, -w * 0.30, s * 0.015);
+    /* face: tiny dot eyes wide apart, tiny mouth */
     [-1, 1].forEach(function (d) {
-      ctx.beginPath();
-      ctx.moveTo(d * w * 0.30, -s * 0.42);
-      ctx.quadraticCurveTo(d * w * 0.40, -s * 0.62, d * w * 0.22, -s * 0.66);
-      ctx.quadraticCurveTo(d * w * 0.16, -s * 0.54, d * w * 0.14, -s * 0.46);
-      ctx.closePath(); ctx.fill();
-    });
-    /* headset: band, ear cups, mic boom */
-    ctx.strokeStyle = "#5a4632"; ctx.lineWidth = Math.max(2, s * 0.055); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(0, -s * 0.06, w * 0.52, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-    [-1, 1].forEach(function (d) {
-      ctx.fillStyle = "#5a4632";
-      roundRectPath(d * w * 0.52 - s * 0.075, -s * 0.20, s * 0.15, s * 0.26, s * 0.07); ctx.fill();
-      ctx.fillStyle = "#ffabbe";
-      roundRectPath(d * w * 0.52 - s * 0.04, -s * 0.15, s * 0.08, s * 0.16, s * 0.04); ctx.fill();
-    });
-    ctx.strokeStyle = "#5a4632"; ctx.lineWidth = Math.max(1.4, s * 0.032);
-    ctx.beginPath();
-    ctx.moveTo(w * 0.52, s * 0.04);
-    ctx.quadraticCurveTo(w * 0.50, s * 0.20, w * 0.30, s * 0.22);
-    ctx.stroke();
-    ctx.fillStyle = "#33261a";
-    ctx.beginPath(); ctx.arc(w * 0.28, s * 0.22, s * 0.045, 0, Math.PI * 2); ctx.fill();
-    /* face */
-    [-1, 1].forEach(function (d) {
-      ctx.beginPath(); ctx.arc(d * w * 0.19, -s * 0.16, Math.max(1.7, s * 0.05), 0, Math.PI * 2);
-      ctx.fillStyle = "#33240a"; ctx.fill();
-      ctx.beginPath(); ctx.arc(d * w * 0.19 + s * 0.018, -s * 0.18, Math.max(0.7, s * 0.018), 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(d * w * 0.165, -s * 0.345, Math.max(1.4, s * 0.024), 0, Math.PI * 2);
+      ctx.fillStyle = "#2b1d05"; ctx.fill();
+      ctx.beginPath(); ctx.arc(d * w * 0.165 + s * 0.008, -s * 0.353, Math.max(0.6, s * 0.008), 0, Math.PI * 2);
       ctx.fillStyle = "#ffffff"; ctx.fill();
     });
-    ctx.strokeStyle = "#8a5a10"; ctx.lineWidth = Math.max(1.2, s * 0.032); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(0, -s * 0.045, w * 0.11, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
-    ctx.fillStyle = "rgba(255,150,180,.65)";
-    ctx.beginPath(); ctx.ellipse(-w * 0.34, -s * 0.05, w * 0.11, s * 0.055, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(w * 0.34, -s * 0.05, w * 0.11, s * 0.055, 0, 0, Math.PI * 2); ctx.fill();
-    /* tiny laptop held in front — 办公 */
-    var lw = w * 0.44, lh = s * 0.27, ly = s * 0.46;
-    ctx.fillStyle = "#8d99ae";
-    roundRectPath(-lw / 2, ly - lh, lw, lh, s * 0.03); ctx.fill();
-    ctx.fillStyle = "#cfe8ff";
-    roundRectPath(-lw / 2 + s * 0.025, ly - lh + s * 0.025, lw - s * 0.05, lh - s * 0.05, s * 0.02); ctx.fill();
-    ctx.fillStyle = "rgba(90,140,200,.75)";
-    ctx.fillRect(-lw / 2 + s * 0.06, ly - lh + s * 0.07, lw * 0.55, s * 0.028);
-    ctx.fillRect(-lw / 2 + s * 0.06, ly - lh + s * 0.13, lw * 0.4, s * 0.028);
-    ctx.fillStyle = "#6b7686";
-    roundRectPath(-lw / 2 - s * 0.03, ly, lw + s * 0.06, s * 0.045, s * 0.02); ctx.fill();
-    /* chubby arms crossed over the belly （抱臂） */
-    ctx.strokeStyle = "#ffe9a8"; ctx.lineWidth = s * 0.11; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.34, s * 0.10);
-    ctx.quadraticCurveTo(-w * 0.05, s * 0.24, w * 0.26, s * 0.16);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(w * 0.34, s * 0.06);
-    ctx.quadraticCurveTo(w * 0.05, s * 0.20, -w * 0.26, s * 0.12);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(190,130,20,.45)"; ctx.lineWidth = Math.max(0.8, s * 0.018);
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.34, s * 0.15);
-    ctx.quadraticCurveTo(-w * 0.05, s * 0.29, w * 0.26, s * 0.21);
-    ctx.stroke();
-    if (f.hat) drawSantaHat(w * 0.3, -s * 0.52, s * 0.7, 1);
+    ctx.strokeStyle = "#8a5a10"; ctx.lineWidth = Math.max(1.1, s * 0.022); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(0, -s * 0.315, w * 0.055, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
     ctx.restore();
   }
   function drawMonster(f, time) {
@@ -2865,9 +2842,9 @@
     var turns = 5.5, steps = 170;
     var ribbon = theme.ribbon || ["255,52,64", "255,64,72", "255,78,88", "255,190,170", "255,205,110"];
     var passes = [
-      { rgb: ribbon[0], width: 17, alpha: 0.10, off: 0 },
-      { rgb: ribbon[1], width: 9, alpha: 0.24, off: 0 },
-      { rgb: ribbon[2], width: 5.2, alpha: 0.92, off: 0 },
+      { rgb: ribbon[0], width: 25, alpha: 0.12, off: 0 },
+      { rgb: ribbon[1], width: 13.5, alpha: 0.3, off: 0 },
+      { rgb: ribbon[2], width: 7.2, alpha: 0.95, off: 0 },
       { rgb: ribbon[3], width: 1.3, alpha: 0.85, off: 0.035 },
       { rgb: ribbon[4], width: 1.2, alpha: 0.8, off: -0.055 },
       { rgb: theme.spiral, width: 0.9, alpha: 0.3, off: 0.09 }
