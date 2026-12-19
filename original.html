@@ -1680,13 +1680,13 @@
      over the same tree — one continuous scene, no cut, no skip.
      Timeline (seconds, matched to the reference video): three
      trails sweep in on big arcs and spiral together 0-3, their
-     light condenses into a gift box at the centre 2.5-3.6, the lid
-     swings open and particles pour out 3.9-4.7, the grains stream
-     into the tree while the box blurs, sinks and dissolves
-     4.7-8.6, bells / baubles and the gold star land ~7-8, the red
+     light gathers into one bright core at the centre ~2.9, the
+     core releases at 3.2 and the grains stream straight out of
+     the starlight into the tree 3.45-7.4, bells / baubles and
+     the gold star land ~7-8, the red
      ribbon winds round 7.5-9.5, Merry Christmas letters 9.7-10.7,
      ground light ring and fireworks 10.4+, UI reveal 12.6. */
-  var INTRO = { burstAt: 4.35, gatherAt: 4.7, revealAt: 12.6, endAt: 13.8 };
+  var INTRO = { burstAt: 3.2, gatherAt: 3.45, revealAt: 12.6, endAt: 13.8 };
   var introPlayBtn = document.getElementById("introPlayBtn");
   var intro = { active: !reduceMotion, uiShown: false, t: 0,
     lastFrameAt: performance.now(), watchdog: null, fallbackTimer: null };
@@ -1775,13 +1775,12 @@
     introF.veil = t < 8 ? seg(t, 0, 8, 0.42, 0.08) : seg(t, 8, INTRO.revealAt, 0.08, 0);
     introF.auroraBoost = seg(t, 0, 1.0, 0, 0.55) * (t > 10.2 ? seg(t, 10.2, 12.4, 1, 0) : 1);
     introF.ground = easeOutCubic(clamp01((t - 2.6) / 1.6));
-    introF.form = easeOutCubic(clamp01((t - 5.0) / 1.9));
+    introF.form = easeOutCubic(clamp01((t - 3.7) / 2.2));
     introF.ribbon = easeInOut(clamp01((t - 7.5) / 2.0));
     introF.orn = easeOutCubic(clamp01((t - 6.9) / 0.9));
     introF.star = clamp01((t - 7.3) / 0.8);
-    var cap = t < 2.5 ? "三道星光正在汇聚"
-      : t < 3.85 ? "星光幻化成礼盒"
-      : t < 4.7 ? "礼盒打开啦"
+    var cap = t < 2.9 ? "三道星光正在汇聚"
+      : t < 3.45 ? "星光汇成一团"
       : t < 7.6 ? "粒子涌出，汇聚成树"
       : "铃铛彩带，点亮圣诞树";
     var capEl = document.getElementById("introCaption");
@@ -1809,9 +1808,8 @@
      The first head starts front-centre at the foot of the tree, the
      other two mirrored behind it: a symmetric ignition. */
   var TRAIL_TURNS = 1.7;
-  /* where the trails meet and the gift box condenses */
-  function giftCenterY(g) { return g.baseY - g.treeH * 0.44; }
-  function giftMouthY(g) { return g.baseY - g.treeH * 0.53; }
+  /* where the trails meet: the starlight core the tree streams out of */
+  function coreY(g) { return g.baseY - g.treeH * 0.44; }
   /* entry arcs like the reference: red sweeps in from the right,
      gold from the upper left, white from the lower left, each on a
      big quadratic arc that lands tangent on the shared helix */
@@ -1826,13 +1824,13 @@
   var TRAIL_JOIN = 0.42; /* arc hands over to the helix here */
   function helixPoint(tr, u, g) {
     /* a face-on tightening spiral, like the reference: three strands
-       120 degrees apart curling into one point at the gift centre */
+       120 degrees apart curling into one point at the core */
     var ang = tr.phase + u * Math.PI * 2 * TRAIL_TURNS;
     var rad = g.maxR * 1.5 * Math.pow(1 - u, 1.18);
     var sn = Math.sin(ang), cs = Math.cos(ang);
     return {
       x: g.cx + cs * rad,
-      y: giftCenterY(g) - sn * rad * 0.60,
+      y: coreY(g) - sn * rad * 0.60,
       depth: (sn + 1) / 2
     };
   }
@@ -1924,13 +1922,12 @@
      starlight visibly collects instead of three heads just colliding. */
   function drawConvergence(g, t) {
     if (t < 2.2 || t > INTRO.burstAt + 1.6) return;
-    var bx = g.cx, by = giftCenterY(g);
+    var bx = g.cx, by = coreY(g);
     var grow = easeInOut(clamp01((t - 2.3) / 0.65));
     var bt = t - INTRO.burstAt;
-    /* the core flares as the box condenses, settles into it while
-       the lid is still closed, then flares again as it opens */
-    var coreA = bt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((t - 3.1) / 0.8)))
-      : Math.exp(-bt * 1.4);
+    /* the core brightens as the trails arrive, then flares as it
+       releases its grains into the tree */
+    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.4);
     if (bt < 1.15) {
       for (var i = 0; i < 150; i++) {
         var h1 = hash01(i * 1.37 + 4.2), h2 = hash01(i * 2.91 + 8.6);
@@ -1965,7 +1962,7 @@
   function drawBurst(g, t) {
     var bt = t - INTRO.burstAt;
     if (bt < 0 || bt > 2.4) return;
-    var bx = g.cx, by = giftMouthY(g);
+    var bx = g.cx, by = coreY(g);
     var flash = bt < 0.18 ? (bt / 0.18) * 0.32 : 0.32 * Math.exp(-(bt - 0.18) * 2.5);
     if (flash > 0.01) {
       var fr = Math.max(W, H) * 0.58;
@@ -2062,179 +2059,26 @@
     });
   }
 
-  /* The gift box the starlight pours out of. It sits at the foot of
-     the tree while the trails spiral up and the particles gather,
-     lid hinged open, a fine stream spiralling out of it the whole
-     while; once the tree is formed it softens, blurs and dissolves
-     so it never steals the finished scene. */
-  function giftState(t) {
+  /* The starlight stream: once the trails meet, fine grains pour
+     straight out of the bright core and spiral over the tree
+     silhouette while the tree's own particles gather into place,
+     then the stream thins away as the ornaments land. */
+  function streamState(t) {
     if (!intro.active) return null;
-    /* condenses out of the converging trails, sits closed a beat,
-       lid swings open and particles pour out; once the tree is
-       forming the box blurs, sinks and dissolves away */
-    var appearRaw = clamp01((t - 2.5) / 1.05);
-    var appear = easeOutCubic(appearRaw);
-    var lid = easeInOut(clamp01((t - 3.85) / 0.85));
-    var stream = easeInOut(clamp01((t - 4.3) / 0.7)) *
+    var stream = easeInOut(clamp01((t - 3.15) / 0.7)) *
       (1 - easeInOut(clamp01((t - 7.6) / 1.4)));
-    var fade = easeInOut(clamp01((t - 6.3) / 2.3));
-    if (appear <= 0.003 || fade >= 0.999) return null;
-    return { appear: appear, appearRaw: appearRaw, lid: lid, stream: stream,
-      fade: fade, alpha: appear * (1 - fade), blur: fade * 16 };
-  }
-  function drawGiftBox(g, time) {
-    var st = giftState(intro.t);
-    if (!st) return;
-    var bw = Math.max(86, Math.min(196, g.maxR * 0.74));
-    var bh = bw * 0.76;
-    var cx = g.cx;
-    var baseY = giftCenterY(g) + bh / 2 + st.fade * g.treeH * 0.30 +
-      Math.sin(time * 1.3) * 3 * (1 - st.fade);
-    var topY = baseY - bh;
-    ctx.save();
-    ctx.globalAlpha = st.alpha;
-    if (st.blur > 0.4 && "filter" in ctx) ctx.filter = "blur(" + st.blur.toFixed(1) + "px)";
-    /* condense-in from the light, then dissolve */
-    ctx.translate(cx, baseY);
-    var gs = (0.5 + 0.5 * easeOutBack(st.appearRaw)) * (1 + st.fade * 0.08);
-    ctx.scale(gs, gs);
-    ctx.translate(-cx, -baseY);
-    /* warm pool of light under the box */
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    var pool = ctx.createRadialGradient(cx, baseY, 0, cx, baseY, bw * 1.9);
-    pool.addColorStop(0, "rgba(255,205,150," + 0.34 * st.alpha + ")");
-    pool.addColorStop(0.5, "rgba(255,150,200," + 0.13 * st.alpha + ")");
-    pool.addColorStop(1, "rgba(255,140,200,0)");
-    ctx.fillStyle = pool;
-    ctx.save(); ctx.translate(cx, baseY); ctx.scale(1, 0.32); ctx.translate(-cx, -baseY);
-    ctx.beginPath(); ctx.arc(cx, baseY, bw * 1.9, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    /* light spilling from the open mouth */
-    if (st.lid > 0.03) {
-      var spill = ctx.createRadialGradient(cx, topY, 0, cx, topY, bw * 1.25);
-      spill.addColorStop(0, "rgba(255,246,224," + 0.55 * st.lid * st.alpha + ")");
-      spill.addColorStop(0.45, "rgba(255,205,160," + 0.22 * st.lid * st.alpha + ")");
-      spill.addColorStop(1, "rgba(255,180,210,0)");
-      ctx.fillStyle = spill;
-      ctx.beginPath(); ctx.arc(cx, topY, bw * 1.25, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-    /* box body: deep red with a lit front face and shaded sides */
-    var bodyGrad = ctx.createLinearGradient(cx - bw / 2, topY, cx + bw / 2, baseY);
-    bodyGrad.addColorStop(0, "#8f1226");
-    bodyGrad.addColorStop(0.28, "#c81f3e");
-    bodyGrad.addColorStop(0.52, "#e8455a");
-    bodyGrad.addColorStop(0.78, "#b8122a");
-    bodyGrad.addColorStop(1, "#6d0a1e");
-    ctx.fillStyle = bodyGrad;
-    roundRectPath(cx - bw / 2, topY, bw, bh, bw * 0.07); ctx.fill();
-    ctx.strokeStyle = "rgba(255,214,140,.55)";
-    ctx.lineWidth = Math.max(1, bw * 0.016);
-    roundRectPath(cx - bw / 2, topY, bw, bh, bw * 0.07); ctx.stroke();
-    ctx.save();
-    roundRectPath(cx - bw / 2, topY, bw, bh, bw * 0.07); ctx.clip();
-    var sheen = ctx.createRadialGradient(cx - bw * 0.3, topY + bh * 0.12, 0,
-      cx - bw * 0.3, topY + bh * 0.12, bw * 0.95);
-    sheen.addColorStop(0, "rgba(255,220,200,.34)");
-    sheen.addColorStop(0.55, "rgba(255,190,190,.08)");
-    sheen.addColorStop(1, "rgba(255,190,190,0)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(cx - bw / 2, topY, bw, bh);
-    ctx.fillStyle = "rgba(255,217,140,.5)";
-    for (var dy2 = 0; dy2 < 4; dy2++) for (var dx2 = 0; dx2 < 6; dx2++) {
-      var dotX = cx - bw / 2 + bw * (0.1 + dx2 * 0.16) + (dy2 % 2) * bw * 0.07;
-      var dotY = topY + bh * (0.16 + dy2 * 0.24);
-      if (Math.abs(dotX - cx) < bw * 0.13) continue;
-      ctx.beginPath(); ctx.arc(dotX, dotY, Math.max(1.2, bw * 0.012), 0, Math.PI * 2); ctx.fill();
-    }
-    var shade = ctx.createLinearGradient(0, topY + bh * 0.55, 0, baseY);
-    shade.addColorStop(0, "rgba(60,0,14,0)");
-    shade.addColorStop(1, "rgba(60,0,14,.42)");
-    ctx.fillStyle = shade;
-    ctx.fillRect(cx - bw / 2, topY, bw, bh);
-    ctx.restore();
-    /* gold ribbon cross */
-    var ribGrad = ctx.createLinearGradient(cx - bw * 0.09, 0, cx + bw * 0.09, 0);
-    ribGrad.addColorStop(0, "#b07d1e"); ribGrad.addColorStop(0.5, "#ffe9a8");
-    ribGrad.addColorStop(1, "#c98f2a");
-    ctx.fillStyle = ribGrad;
-    ctx.fillRect(cx - bw * 0.085, topY, bw * 0.17, bh);
-    ctx.fillRect(cx - bw / 2, topY + bh * 0.42, bw, bh * 0.15);
-    /* glowing mouth */
-    if (st.lid > 0.03) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      var mouth = ctx.createRadialGradient(cx, topY, 0, cx, topY, bw * 0.52);
-      mouth.addColorStop(0, "rgba(255,252,240," + 0.95 * st.lid * st.alpha + ")");
-      mouth.addColorStop(0.55, "rgba(255,220,170," + 0.55 * st.lid * st.alpha + ")");
-      mouth.addColorStop(1, "rgba(255,190,150,0)");
-      ctx.fillStyle = mouth;
-      ctx.save(); ctx.translate(cx, topY); ctx.scale(1, 0.30); ctx.translate(-cx, -topY);
-      ctx.beginPath(); ctx.arc(cx, topY, bw * 0.52, 0, Math.PI * 2); ctx.fill();
-      ctx.restore(); ctx.restore();
-    }
-    /* hinge strap tying lid to box so it never reads as floating */
-    if (st.lid > 0.02) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(255,214,140,.85)";
-      ctx.lineWidth = Math.max(2, bw * 0.035);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx - bw * 0.47, topY + bh * 0.10);
-      ctx.lineTo(cx - bw * 0.47 - Math.sin(st.lid * 0.88) * bw * 0.10,
-        topY + bh * 0.02 - Math.cos(st.lid * 0.88) * bh * 0.10);
-      ctx.stroke();
-      ctx.restore();
-    }
-    /* lid, hinged at the back-left edge, swinging open and settling
-       tilted behind the mouth; the bow rides on it */
-    ctx.save();
-    ctx.translate(cx - bw * 0.48, topY + bh * 0.05);
-    ctx.rotate(-st.lid * 0.88 + Math.sin(time * 1.6) * 0.012 * st.lid);
-    var lidW = bw * 1.12, lidH = bh * 0.30;
-    var lidGrad = ctx.createLinearGradient(0, -lidH, lidW, 0);
-    lidGrad.addColorStop(0, "#7d0a1e"); lidGrad.addColorStop(0.45, "#d92b3a");
-    lidGrad.addColorStop(1, "#9c0f24");
-    ctx.fillStyle = lidGrad;
-    roundRectPath(0, -lidH, lidW, lidH, lidH * 0.32); ctx.fill();
-    ctx.strokeStyle = "rgba(255,214,140,.6)";
-    ctx.lineWidth = Math.max(1, bw * 0.016);
-    roundRectPath(0, -lidH, lidW, lidH, lidH * 0.32); ctx.stroke();
-    ctx.fillStyle = ribGrad;
-    ctx.fillRect(lidW / 2 - bw * 0.085, -lidH, bw * 0.17, lidH);
-    /* bow: two loops + knot, gold with a soft sheen */
-    var bowY = -lidH - bw * 0.02;
-    ctx.fillStyle = "#f2c96b";
-    [-1, 1].forEach(function (side) {
-      ctx.save();
-      ctx.translate(lidW / 2, bowY);
-      ctx.rotate(side * 0.5);
-      ctx.beginPath();
-      ctx.ellipse(side * bw * 0.16, 0, bw * 0.17, bw * 0.085, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,243,196,.85)";
-      ctx.beginPath();
-      ctx.ellipse(side * bw * 0.15, -bw * 0.03, bw * 0.10, bw * 0.04, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f2c96b";
-      ctx.restore();
-    });
-    ctx.beginPath(); ctx.arc(lidW / 2, bowY, bw * 0.075, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffe9a8"; ctx.fill();
-    ctx.restore();
-    ctx.restore();
-    ctx.globalAlpha = 1;
+    if (stream <= 0.003) return null;
+    return { stream: stream, alpha: 1 };
   }
 
-  /* Canvas2D mirror of the gift stream (GL path builds it as sparks) */
-  function giftStreamPoint(g, q, h1, h2, t) {
-    /* grains fountain out of the mouth (y ~ 0.53) and spread over
+  /* Canvas2D mirror of the starlight stream (GL path builds it as sparks) */
+  function starStreamPoint(g, q, h1, h2, t) {
+    /* grains fountain out of the core (y ~ 0.44) and spread over
        the whole tree silhouette, spiralling as they go */
     var ang = h1 * Math.PI * 2 + q * (7.5 + h2 * 3.5) + t * 0.35;
     var qe = q * q * (3 - 2 * q);
     var yTarget = 0.04 + h1 * 0.92;
-    var yN = 0.53 + (yTarget - 0.53) * qe + Math.sin(q * Math.PI) * 0.07;
+    var yN = 0.44 + (yTarget - 0.44) * qe + Math.sin(q * Math.PI) * 0.07;
     var rad = g.maxR * profile(Math.min(Math.max(yN, 0), 1)) * 0.82 *
       Math.sin(Math.min(q * 1.3, 1) * Math.PI * 0.5) * (0.7 + h2 * 0.5);
     return {
@@ -2243,14 +2087,14 @@
       depth: (Math.sin(ang) + 1) / 2
     };
   }
-  function drawGiftStreamCPU(g, t) {
-    var st = giftState(t);
+  function drawStarStreamCPU(g, t) {
+    var st = streamState(t);
     if (!st || st.stream <= 0.01) return;
     for (var i = 0; i < 340; i++) {
       var h1 = hash01(i * 1.37 + 11.3), h2 = hash01(i * 2.91 + 4.7);
       var qRaw = h1 + t / (3.4 + h2 * 2.2);
       var q = qRaw - Math.floor(qRaw);
-      var pt = giftStreamPoint(g, q, h1, h2, t);
+      var pt = starStreamPoint(g, q, h1, h2, t);
       var size = (2.2 + 5.5 * h2) * (1 - q * 0.45);
       ctx.globalAlpha = st.stream * Math.sin(Math.min(q * 1.7, 1) * Math.PI * 0.5) * (1 - q * 0.5) * 0.7 *
         (0.3 + 0.7 * pt.depth) * st.alpha;
@@ -2263,7 +2107,7 @@
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
-    drawGiftStreamCPU(g, intro.t);
+    drawStarStreamCPU(g, intro.t);
     drawTrails(g, intro.t);
     drawConvergence(g, intro.t);
     drawBurst(g, intro.t);
@@ -3612,13 +3456,13 @@
     "      } else {",
     "        /* inflow: speed eases in gently, holds a steady middle, then",
     "           settles softly (linear blended with smootherstep) */",
-    "        float dur = (1.55 + 0.5 * abs(layer - 0.46)) * (0.94 + hashB * 0.12);",
+    "        float dur = (2.45 + 0.7 * abs(layer - 0.46)) * (0.94 + hashB * 0.12);",
     "        float gp = clamp01((uIntroT - startAt) / dur);",
     "        float geS = gp * gp * gp * (gp * (gp * 6.0 - 15.0) + 10.0);",
     "        float ge = mix(gp, geS, 0.72);",
     "        float sweep = 1.05 + abs(layer - 0.46) * 1.6 + hashA * 0.40;",
     "        float th = aTree.x - sweep * (1.0 - ge);",
-    "        float r1 = aTree.y; float y1 = aTree.z; float y0 = 0.53;",
+    "        float r1 = aTree.y; float y1 = aTree.z; float y0 = 0.44;",
     "        float rC1 = r1 * 0.25; float yC1 = mix(y0, y1, 0.25) + 0.06;",
     "        float rC2 = r1 * 1.08; float yC2 = mix(y0, y1, 0.74) + 0.025;",
     "        float iv = 1.0 - ge;",
@@ -4174,11 +4018,10 @@
      converge, plus the gathered core grain itself. */
   function glBuildConvergence(g, t, sparkScale) {
     if (t < 2.2 || t > INTRO.burstAt + 1.6) return;
-    var bx = g.cx, by = giftCenterY(g);
+    var bx = g.cx, by = coreY(g);
     var grow = easeInOut(clamp01((t - 2.3) / 0.65));
     var bt = t - INTRO.burstAt;
-    var coreA = bt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((t - 3.1) / 0.8)))
-      : Math.exp(-bt * 1.4);
+    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.4);
     if (bt < 1.15) {
       var cols = [[1, 0.85, 0.55], [1, 0.97, 0.9], [1, 0.62, 0.66]];
       var n = Math.round(560 * sparkScale);
@@ -4204,12 +4047,12 @@
     glSpark(bx, by, 20 + 26 * grow, 0.20 * coreA, [1, 0.82, 0.55], 0);
   }
 
-  /* Fine particle stream pouring out of the gift box: each grain
+  /* Fine particle stream pouring out of the starlight core: each grain
      spirals up around the cone, widening with the tree profile then
      narrowing into the convergence core, with a short fading streak.
      Density is layered — a bright inner thread, a softer outer veil. */
-  function glBuildGiftStream(g, t, sparkScale) {
-    var st = giftState(t);
+  function glBuildStarStream(g, t, sparkScale) {
+    var st = streamState(t);
     if (!st || st.stream <= 0.01) return;
     var cols = [[1, 0.86, 0.92], [1, 0.97, 0.9], [1, 0.82, 0.55], [1, 0.62, 0.66]];
     var n = Math.round(3300 * sparkScale);
@@ -4218,7 +4061,7 @@
       var h3 = hash01(i * 4.13 + 8.9);
       var qRaw = h1 + t / (3.4 + h2 * 2.2);
       var q = qRaw - Math.floor(qRaw);
-      var pt = giftStreamPoint(g, q, h1, h2, t);
+      var pt = starStreamPoint(g, q, h1, h2, t);
       var env = Math.sin(Math.min(q * 1.7, 1) * Math.PI * 0.5) * (1 - q * 0.5);
       var alpha = st.stream * st.alpha * env * (0.32 + 0.78 * h3) *
         (0.3 + 0.7 * pt.depth);
@@ -4228,20 +4071,20 @@
       for (var e = 1; e <= 2; e++) {
         var qe = q - e * 0.012;
         if (qe <= 0) break;
-        var pe = giftStreamPoint(g, qe, h1, h2, t);
+        var pe = starStreamPoint(g, qe, h1, h2, t);
         glSpark(pe.x, pe.y, size * (1 - e * 0.3), alpha * (0.4 - e * 0.14), col, 0);
       }
       glSpark(pt.x, pt.y, size, alpha, col, h3 > 0.965 ? 0.8 : 0);
       if (h3 > 0.9) glSpark(pt.x, pt.y, size * 0.42, alpha * 0.95, [1, 0.99, 0.96], 0);
     }
     /* three continuous threads so the flow reads as one stream
-       pouring out of the mouth and spiralling up, not loose dust */
+       pouring out of the core and spiralling up, not loose dust */
     var threadCols = [[1, 0.72, 0.85], [1, 0.85, 0.55], [1, 0.97, 0.92]];
     for (var th2 = 0; th2 < 3; th2++) {
       var prevT = null;
       for (var sg = 0; sg <= 110; sg++) {
         var qq = sg / 110;
-        var pp = giftStreamPoint(g, qq, th2 / 3 + 0.13, 0.45, t);
+        var pp = starStreamPoint(g, qq, th2 / 3 + 0.13, 0.45, t);
         var aa = st.stream * st.alpha * Math.sin(Math.min(qq * 1.7, 1) * Math.PI * 0.5) *
           (1 - qq * 0.55) * 0.72 * (0.3 + 0.7 * pp.depth);
         var ww = 3.4 * (1 - qq * 0.6) + 0.6;
@@ -4250,18 +4093,18 @@
         prevT = { x: pp.x, y: pp.y, w: ww, a: aa };
       }
     }
-    /* dense fountain right at the mouth, feeding the spiral */
+    /* dense fountain right at the core, feeding the spiral */
     var nf = Math.round(800 * sparkScale);
     for (var fi2 = 0; fi2 < nf; fi2++) {
       var fh1 = hash01(fi2 * 1.71 + 21.7), fh2 = hash01(fi2 * 3.13 + 6.3);
       var fq = Math.pow(fh1, 1.6) * 0.24;
-      var fp2 = giftStreamPoint(g, fq, fh2, fh1, t);
+      var fp2 = starStreamPoint(g, fq, fh2, fh1, t);
       glSpark(fp2.x, fp2.y, 1.1 + 2.6 * fh2,
         st.stream * st.alpha * (1 - fq * 2.6) * (0.35 + 0.6 * fh1),
         cols[fi2 % 4], fh1 > 0.96 ? 0.8 : 0);
     }
-    /* the bright heart of the stream right at the box mouth */
-    var mx = g.cx, my = giftMouthY(g);
+    /* the bright heart of the stream right at the core */
+    var mx = g.cx, my = coreY(g);
     var pulse = 0.9 + 0.1 * Math.sin(t * 3.1);
     glSpark(mx, my, 30 * pulse, 0.26 * st.stream * st.alpha, [1, 0.85, 0.6], 0);
     glSpark(mx, my, 13 * pulse, 0.55 * st.stream * st.alpha, [1, 0.95, 0.85], 0.7);
@@ -4269,7 +4112,7 @@
   function glBuildBurstAndFireworks(g, t, sparkScale) {
     var bt = t - INTRO.burstAt;
     if (bt >= 0 && bt <= 2.4) {
-      var bx = g.cx, by = giftMouthY(g);
+      var bx = g.cx, by = coreY(g);
       var unit = Math.min(W, H);
       var n = Math.round(520 * sparkScale);
       for (var i = 0; i < n; i++) {
@@ -4414,7 +4257,7 @@
     /* ribbons + sparks are built on CPU into dynamic buffers */
     glSparkN = 0; glRibbonN = 0;
     if (intro.active) {
-      glBuildGiftStream(gg, intro.t, tier.sparks);
+      glBuildStarStream(gg, intro.t, tier.sparks);
       glBuildTrailRibbons(gg, intro.t, tier.sparks);
       glBuildConvergence(gg, intro.t, tier.sparks);
       glBuildBurstAndFireworks(gg, intro.t, tier.sparks);
@@ -4485,9 +4328,8 @@
       var cbt = intro.t - INTRO.burstAt;
       if (intro.t > 2.3 && cbt < 1.6) {
         var grow = easeInOut(clamp01((intro.t - 2.3) / 0.65));
-        var coreA = cbt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((intro.t - 3.1) / 0.8)))
-          : Math.exp(-cbt * 1.4);
-        gl.uniform2f(uf.uCenter, gg.cx, giftCenterY(gg));
+        var coreA = cbt < 0 ? grow : Math.exp(-cbt * 1.4);
+        gl.uniform2f(uf.uCenter, gg.cx, coreY(gg));
         gl.uniform1f(uf.uRadius,
           (gg.treeH * (0.17 * grow + 0.02)) * (cbt > 0 ? 1 + Math.min(cbt, 1.1) * 1.5 : 1));
         gl.uniform3f(uf.uColor, 1, 0.80, 0.51);
@@ -4509,7 +4351,7 @@
         var ub = glProgFX.u;
         gl.uniform1f(ub.uMode, 2);
         gl.uniform2f(ub.uView, W, H);
-        gl.uniform2f(ub.uCenter, gg.cx, giftMouthY(gg));
+        gl.uniform2f(ub.uCenter, gg.cx, coreY(gg));
         gl.uniform1f(ub.uBurstT, bt);
         glDrawQuad(glProgFX);
         gl.useProgram(glProgPoint);
@@ -4740,10 +4582,7 @@
          particles ARE the trails, streaming along the three spirals */
       if (useGL) {
         glRender(g, time, sc);
-        var savedCtx0 = ctx; ctx = ctxTop;
-        drawGiftBox(g, time);
-        ctx = savedCtx0;
-      } else { drawIntroFX(g); drawGiftBox(g, time); }
+      } else { drawIntroFX(g); }
     } else {
     if (theme.silhouette) drawGreenSilhouette(g, sc);
     if (theme.figures) drawPoleAndRings(g, sc);
@@ -4764,10 +4603,10 @@
         var hashC = (p.phase * 7.13) % 1;
         var outerC = clamp01(p.r / Math.max(profile(layerC), 0.001));
         var startC = INTRO.gatherAt + Math.abs(layerC - 0.46) * 0.55 + outerC * 0.12 + hashC * 0.18;
-        var gp = clamp01((intro.t - startC) / (1.55 + 0.5 * Math.abs(layerC - 0.46)));
+        var gp = clamp01((intro.t - startC) / (2.45 + 0.7 * Math.abs(layerC - 0.46)));
         var ge = gp + (easeSmoother(gp) - gp) * 0.72;
         var thC = p.a - (1.05 + Math.abs(layerC - 0.46) * 1.6 + hashC * 0.4) * (1 - ge);
-        var y0C = 0.53, ivC = 1 - ge;
+        var y0C = 0.44, ivC = 1 - ge;
         var rBC = 3 * ivC * ivC * ge * (p.r * 0.25) +
           3 * ivC * ge * ge * (p.r * 1.08) + ge * ge * ge * p.r;
         ly = ivC * ivC * ivC * y0C + 3 * ivC * ivC * ge * (y0C + (p.y - y0C) * 0.25 + 0.06) +
@@ -4823,7 +4662,6 @@
       }
       if (themeKey === "nailong") drawNailongCrowd(g, time, sc);
       drawTopper(g, time, sc);
-      drawGiftBox(g, time);
       ctx = savedCtx;
     } else {
     ctx.globalCompositeOperation = "lighter";
@@ -4871,7 +4709,6 @@
     if (themeKey === "nailong") drawNailongCrowd(g, time, sc);
     drawTopper(g, time, sc);
     drawIntroFX(g);
-    drawGiftBox(g, time);
     }
     }
 
