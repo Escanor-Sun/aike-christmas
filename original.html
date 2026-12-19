@@ -1688,15 +1688,18 @@
     return 0.20 + 0.80 * Math.pow(depth, 1.35);
   }
   function drawTrails(g, t) {
-    if (t > INTRO.burstAt + 0.8) return;
+    if (t > INTRO.burstAt + 1.3) return;
     var scale = Math.max(0.8, Math.min(1.4, Math.min(W, H) / 420));
     TRAILS.forEach(function (tr) {
       if (t <= 0.35) return;
       var head = trailHead(tr, t);
+      /* after the heads meet, the thread retracts into the core along
+         the same helix, following the grains as they wind in */
+      var retract = easeInOut(clamp01((t - INTRO.burstAt) / 1.15));
       var fade = seg(t, 0.35, 1.25, 0, 1) *
-        (1 - clamp01((t - INTRO.burstAt) / 0.55));
+        (1 - clamp01((t - INTRO.burstAt) / 1.25));
       if (fade <= 0.01) return;
-      var tailLen = 0.44, chunks = 56;
+      var tailLen = 0.44 * (1 - retract * 0.92), chunks = 56;
       for (var pass = 0; pass < 3; pass++) {
         for (var c = chunks - 1; c >= 0; c--) {
           var sB = head - tailLen * (c / chunks);
@@ -1725,7 +1728,7 @@
       /* sparkles shed along the tail + a bright head flare, centred
          exactly on the head so glow and thread never part company */
       for (var si = 1; si <= 10; si++) {
-        var ss = head - si * 0.036;
+        var ss = head - si * 0.036 * (tailLen / 0.44);
         if (ss <= 0) break;
         var sp = trailPoint(tr, ss, g);
         var size = (5 + 7 * hash01(si * 3 + tr.phase * 10)) * scale;
@@ -1734,11 +1737,12 @@
       }
       var hp = trailPoint(tr, head, g);
       var hs = 44 * scale * (0.94 + 0.06 * Math.sin(t * 5.2 + tr.phase));
-      ctx.globalAlpha = 0.30 * fade;
+      var flareFade = seg(t, 0.35, 1.25, 0, 1) * (1 - clamp01((t - INTRO.burstAt) / 0.55));
+      ctx.globalAlpha = 0.30 * flareFade;
       ctx.drawImage(trailFlares[tr.sprite], hp.x - hs * 0.85, hp.y - hs * 0.85, hs * 1.7, hs * 1.7);
-      ctx.globalAlpha = 0.85 * fade;
+      ctx.globalAlpha = 0.85 * flareFade;
       ctx.drawImage(trailFlares[tr.sprite], hp.x - hs * 0.31, hp.y - hs * 0.31, hs * 0.62, hs * 0.62);
-      ctx.globalAlpha = 0.9 * fade;
+      ctx.globalAlpha = 0.9 * flareFade;
       ctx.drawImage(trailSprites[2], hp.x - 6 * scale, hp.y - 6 * scale, 12 * scale, 12 * scale);
       ctx.globalAlpha = 1;
     });
@@ -1747,12 +1751,14 @@
      glow gathers at the meeting point before the release, so the
      starlight visibly collects instead of three heads just colliding. */
   function drawConvergence(g, t) {
-    if (t < 5.6 || t > INTRO.burstAt + 1.5) return;
+    if (t < 5.6 || t > INTRO.burstAt + 2.6) return;
     var bx = g.cx, by = g.topY - g.treeH * 0.045;
     var grow = easeInOut(clamp01((t - 5.9) / (INTRO.burstAt - 5.9)));
     var bt = t - INTRO.burstAt;
-    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.7);
-    if (bt < 0.25) {
+    /* after the meeting the core lingers as the fountain the tree
+       streams out of, breathing down slowly instead of vanishing */
+    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.15);
+    if (bt < 1.15) {
       for (var i = 0; i < 150; i++) {
         var h1 = hash01(i * 1.37 + 4.2), h2 = hash01(i * 2.91 + 8.6);
         var qRaw = h1 + (t - 5.6) / (2.6 + h2 * 1.8);
@@ -1762,13 +1768,14 @@
         var x = bx + Math.cos(ang) * rad;
         var y = by + Math.sin(ang) * rad * 0.62 + (1 - q) * g.treeH * 0.1 * (h2 - 0.5);
         var size = (3.5 + 6 * h2) * (1 - q * 0.5);
-        ctx.globalAlpha = grow * Math.sin(q * Math.PI) * 0.5 * (0.4 + 0.6 * h1);
+        ctx.globalAlpha = grow * Math.sin(q * Math.PI) * 0.5 * (0.4 + 0.6 * h1) *
+          Math.exp(-Math.max(bt, 0) * 1.2);
         ctx.drawImage(trailSprites[i % 3], x - size / 2, y - size / 2, size, size);
       }
     }
     var layers = [
-      { r: g.treeH * (0.17 * grow + 0.02) * (bt > 0 ? 1 + bt * 1.5 : 1), a: 0.10, rgb: "255,205,130" },
-      { r: g.treeH * 0.06 * (0.4 + 0.6 * grow) * (bt > 0 ? 1 + bt : 1), a: 0.22, rgb: "255,232,190" },
+      { r: g.treeH * (0.17 * grow + 0.02) * (bt > 0 ? 1 + Math.min(bt, 1.1) * 1.5 : 1), a: 0.10, rgb: "255,205,130" },
+      { r: g.treeH * 0.06 * (0.4 + 0.6 * grow) * (bt > 0 ? 1 + Math.min(bt, 1.1) : 1), a: 0.22, rgb: "255,232,190" },
       { r: g.treeH * 0.022 * (0.4 + 0.6 * grow), a: 0.5, rgb: "255,252,244" }
     ];
     layers.forEach(function (L) {
@@ -1807,22 +1814,26 @@
       ctx.stroke();
     }
     var unit = Math.min(W, H);
-    /* drag-eased release: grains leave fast, then drift and settle */
+    /* a gentle release, not an explosion: grains ease out a short way
+       while curling the same way the trails turned, then fade as the
+       layered inflow takes over */
     var burstD = function (speed, tt) { return speed * (1 - Math.exp(-tt * 2.4)) / 2.4; };
     for (var i = 0; i < 140; i++) {
       var ang = hash01(i * 1.7) * Math.PI * 2;
-      var speed = (0.3 + Math.pow(hash01(i + 99), 1.4) * 0.9) * unit * 0.95;
+      var speed = (0.3 + Math.pow(hash01(i + 99), 1.4) * 0.9) * unit * 0.42;
       var d = burstD(speed, bt);
-      var x = bx + Math.cos(ang) * d;
-      var y = by + Math.sin(ang) * d * 0.82 + 55 * bt * bt;
-      var alpha = Math.pow(Math.max(0, 1 - bt / 2.2), 1.5) * (0.45 + 0.55 * hash01(i + 7));
+      var angNow = ang + bt * 1.1;
+      var x = bx + Math.cos(angNow) * d;
+      var y = by + Math.sin(angNow) * d * 0.82 + 18 * bt * bt;
+      var alpha = Math.pow(Math.max(0, 1 - bt / 1.7), 1.5) * (0.45 + 0.55 * hash01(i + 7));
       if (alpha <= 0) continue;
       var btPrev = Math.max(0, bt - 0.03);
       var dPrev = burstD(speed, btPrev);
+      var angPrev = ang + btPrev * 1.1;
       ctx.strokeStyle = "rgba(255,230,180," + alpha * 0.45 + ")";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(bx + Math.cos(ang) * dPrev, by + Math.sin(ang) * dPrev * 0.82 + 55 * btPrev * btPrev);
+      ctx.moveTo(bx + Math.cos(angPrev) * dPrev, by + Math.sin(angPrev) * dPrev * 0.82 + 18 * btPrev * btPrev);
       ctx.lineTo(x, y);
       ctx.stroke();
       var size = 4 + hash01(i + 7) * 8;
@@ -2979,49 +2990,92 @@
     "    size = aTree.w * treeP.w;",
     "    float gatherFlare = 0.0;",
     "    if (uIntroActive > 0.5) {",
-    "      /* one continuous flow: quintic ease (gentle at both ends),",
-    "         staggered by layer and by tail position so the tail streams",
-    "         in after the head, everything curling the same way round",
-    "         the tree instead of crossing in a random swarm */",
-    "      float gDelay = aMisc.z * 1.5 + (aTrail.x < 2.5 ? aTrail.y * 1.6 : hash1(aTrail.z + 3.7) * 0.55);",
-    "      float gp = clamp01((uIntroT - uGatherAt - gDelay) / 3.35);",
-    "      float ge = gp * gp * gp * (gp * (gp * 6.0 - 15.0) + 10.0);",
-    "      vec3 startPos; float startAlpha;",
-    "      if (aTrail.x < 2.5) {",
-    "        /* one shared clock: same height, same radius, 120 apart */",
-    "        float hp2 = clamp01((uIntroT - 0.35) / 7.55);",
-    "        float head = hp2 - 0.45 * sin(hp2 * 6.28318) / 6.28318;",
-    "        float s = head - aTrail.y;",
-    "        vec3 tp = trailScreen(max(s, 0.0), aTrail.x, aTrail.z);",
+    "      /* The circling phase is untouched: until the heads meet, trail",
+    "         grains ride the same triple helix on the same shared clock.",
+    "         Only what happens after the meeting changes. The tails keep",
+    "         flowing along that same helix and are gently drawn into the",
+    "         convergence core; from the core each grain then streams out",
+    "         along one smooth arc into its tree slot — a cubic Bezier in",
+    "         cylindrical tree space (radius blooms late, approach from a",
+    "         touch outside and above, then a soft settle) while its angle",
+    "         sweeps the same way the trails turned. Upper layers leave",
+    "         first and settle first, lower layers follow, so the tree",
+    "         grows downward layer by layer instead of grains crossing in",
+    "         straight lines or bursting out to a scatter shell. */",
+    "      float hashA = hash1(aTrail.z + 3.7);",
+    "      float hashB = hash1(aTrail.z + 17.9);",
+    "      float layer = clamp01(aTree.z);",
+    "      float outer = clamp01(aTree.y / max(profile(layer), 0.001));",
+    "      float layerStart = uGatherAt + (1.0 - layer) * 0.62 + outer * 0.14 + hashA * 0.28;",
+    "      float coreAt = uBurstAt + (aTrail.x < 2.5 ? 0.22 + aTrail.y * 1.85 : hashB * 0.35);",
+    "      float startAt = max(layerStart, coreAt);",
+    "      if (uIntroT < uBurstAt) {",
+    "        if (aTrail.x < 2.5) {",
+    "          /* one shared clock: same height, same radius, 120 apart */",
+    "          float hp2 = clamp01((uIntroT - 0.35) / 7.55);",
+    "          float head = hp2 - 0.45 * sin(hp2 * 6.28318) / 6.28318;",
+    "          float s = head - aTrail.y;",
+    "          vec3 tp = trailScreen(max(s, 0.0), aTrail.x, aTrail.z);",
+    "          float taper = pow(clamp01(1.0 - aTrail.y / 0.44), 1.55);",
+    "          float born = smoothstep(0.0, 0.05, s);",
+    "          float headGlow = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
+    "          pos = tp.xy;",
+    "          alpha = born * taper * headGlow * (0.20 + 0.80 * pow(tp.z, 1.35)) * 0.30;",
+    "        } else {",
+    "          alpha = 0.0; /* off-trail grains wait inside the core glow */",
+    "        }",
+    "        size *= 0.68;",
+    "      } else if (aTrail.x < 2.5 && uIntroT < startAt) {",
+    "        /* wind-in: the tail finishes its turn along the very same",
+    "           helix, easing to rest exactly at the core (wE starts at a",
+    "           gentle slope so nothing freezes at the burst, ends flat) */",
+    "        float w = clamp01((uIntroT - uBurstAt) / max(startAt - uBurstAt, 0.001));",
+    "        float wE = ((-1.62 * w + 2.24) * w + 0.38) * w;",
+    "        float s = 1.0 - aTrail.y * (1.0 - wE);",
+    "        vec3 tp = trailScreen(s, aTrail.x, aTrail.z);",
     "        float taper = pow(clamp01(1.0 - aTrail.y / 0.44), 1.55);",
-    "        float born = smoothstep(0.0, 0.05, s);",
     "        float headGlow = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
-    "        startPos = tp;",
-    "        startAlpha = born * taper * headGlow * (0.20 + 0.80 * pow(tp.z, 1.35)) * 0.30;",
+    "        pos = tp.xy;",
+    "        alpha = taper * headGlow * (0.20 + 0.80 * pow(tp.z, 1.35)) * 0.30 * (1.0 + 0.35 * wE);",
+    "        size *= 0.68 + 0.06 * wE;",
     "      } else {",
-    "        /* off-trail grains are born at the core and breathe outward",
-    "           to their scatter shell, then join the same flow in */",
-    "        float sw2 = (1.0 - ge) * 1.7;",
-    "        vec3 sl = vec3(aScatter.x * cos(sw2) - aScatter.z * sin(sw2), aScatter.y,",
-    "                       aScatter.x * sin(sw2) + aScatter.z * cos(sw2)) * 0.94;",
-    "        vec4 sp = projectLocal(sl);",
-    "        vec2 core = vec2(uGeom.x, uGeom.y - uGeom.z * 1.045);",
-    "        float q = clamp01((uIntroT - uBurstAt - hash1(aTrail.z + 9.4) * 0.4) / 1.05);",
-    "        float qe = 1.0 - pow(1.0 - q, 3.0);",
-    "        startPos = vec3(mix(core, sp.xy, qe), clamp01((sp.z + 0.9) / 1.8));",
-    "        startAlpha = smoothstep(uBurstAt, uBurstAt + 1.0, uIntroT) * 0.40 * depthA;",
+    "        /* inflow: speed eases in gently, holds a steady middle, then",
+    "           settles softly (linear blended with smootherstep) */",
+    "        float dur = (2.35 + 1.45 * (1.0 - layer)) * (0.94 + hashB * 0.12);",
+    "        float gp = clamp01((uIntroT - startAt) / dur);",
+    "        float geS = gp * gp * gp * (gp * (gp * 6.0 - 15.0) + 10.0);",
+    "        float ge = mix(gp, geS, 0.72);",
+    "        float sweep = 1.05 + (1.0 - layer) * 1.55 + hashA * 0.40;",
+    "        float th = aTree.x - sweep * (1.0 - ge);",
+    "        float r1 = aTree.y; float y1 = aTree.z; float y0 = 1.045;",
+    "        float rC1 = r1 * 0.42; float yC1 = mix(y0, y1, 0.30);",
+    "        float rC2 = r1 * 1.05; float yC2 = mix(y0, y1, 0.74) + 0.025 * (1.0 - layer);",
+    "        float iv = 1.0 - ge;",
+    "        float rB = 3.0 * iv * iv * ge * rC1 + 3.0 * iv * ge * ge * rC2 + ge * ge * ge * r1;",
+    "        float yB = iv * iv * iv * y0 + 3.0 * iv * iv * ge * yC1",
+    "                 + 3.0 * iv * ge * ge * yC2 + ge * ge * ge * y1;",
+    "        vec3 flowL = vec3(cos(th) * rB, yB, sin(th) * rB);",
+    "        /* ambient drift fades in with the grain; the last stretch",
+    "           blends onto the exact tree slot so arrival is seamless */",
+    "        vec3 baseL = vec3(cos(aTree.x) * r1, y1, sin(aTree.x) * r1);",
+    "        flowL += (treeL - baseL) * ge * ge;",
+    "        vec3 flowLocal = mix(flowL, local, smoothstep(0.85, 1.0, ge));",
+    "        vec4 flowP = projectLocal(flowLocal);",
+    "        pos = flowP.xy;",
+    "        float flowDepthA = 0.40 + 0.60 * clamp01((flowP.z + 0.9) / 1.8);",
+    "        float streamAlpha = aScatter.w * flowDepthA * tw * (1.0 + 0.10 * sin(ge * 3.14159));",
+    "        float coreAlpha = 0.0;",
+    "        if (aTrail.x < 2.5) {",
+    "          vec3 tpC = trailScreen(1.0, aTrail.x, aTrail.z);",
+    "          float taperC = pow(clamp01(1.0 - aTrail.y / 0.44), 1.55);",
+    "          float headGlowC = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
+    "          coreAlpha = taperC * headGlowC * (0.20 + 0.80 * pow(tpC.z, 1.35)) * 0.30 * 1.35;",
+    "        }",
+    "        alpha = mix(coreAlpha, streamAlpha, smoothstep(0.0, 0.22, gp));",
+    "        size *= 0.74 + 0.26 * ge;",
+    "        gatherFlare = sin(ge * 3.14159) * step(0.93, hash1(aTrail.z + 23.9)) * 0.35",
+    "                    * step(0.001, gp) * step(gp, 0.999);",
     "      }",
-    "      vec2 merged = mix(startPos.xy, treeP.xy, ge);",
-    "      vec2 centre = vec2(uGeom.x, uGeom.y - uGeom.z * 0.5);",
-    "      float arc = sin(ge * 3.14159) * -0.15;",
-    "      float ca = cos(arc); float sa = sin(arc);",
-    "      vec2 rel = merged - centre;",
-    "      pos = centre + vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);",
-    "      pos.y -= sin(ge * 3.14159) * uGeom.z * 0.010 * (0.5 + hash1(aTrail.z + 7.3));",
-    "      alpha = mix(startAlpha, treeAlpha, ge) * (1.0 + 0.16 * sin(ge * 3.14159));",
-    "      size *= 0.68 + 0.32 * ge;",
-    "      gatherFlare = sin(ge * 3.14159) * step(0.93, hash1(aTrail.z + 23.9)) * 0.45;",
-    "      if (uIntroT < 0.3 && aTrail.x > 2.5) alpha = 0.0;",
     "    }",
     "    vColor = palColor(aTrail.w);",
     "    vFlare = step(0.965, hash1(aTrail.z + 19.1)) * 0.5 + gatherFlare;",
@@ -3433,16 +3487,19 @@
     }
   }
   function glBuildTrailRibbons(g, t, sparkScale) {
-    if (t > INTRO.burstAt + 0.8) return;
+    if (t > INTRO.burstAt + 1.3) return;
     var scale = Math.max(0.8, Math.min(1.4, Math.min(W, H) / 420));
     TRAILS.forEach(function (tr) {
       if (t <= 0.35) return;
       var head = trailHead(tr, t);
+      /* after the heads meet, the thread retracts into the core along
+         the same helix, following the grains as they wind in */
+      var retract = easeInOut(clamp01((t - INTRO.burstAt) / 1.15));
       var fade = seg(t, 0.35, 1.25, 0, 1) *
-        (1 - clamp01((t - INTRO.burstAt) / 0.55));
+        (1 - clamp01((t - INTRO.burstAt) / 1.25));
       if (fade <= 0.01) return;
       var rgb = glRgbFloat(tr.rgb);
-      var tailLen = 0.44, segs = 150;
+      var tailLen = 0.44 * (1 - retract * 0.92), segs = 150;
       /* exponential falloff across four layers: a hairline of near-white
          inside a coloured thread inside a whisper of skirt — light,
          not a neon tube */
@@ -3538,12 +3595,13 @@
   /* Fine dust spiralling into the meeting point while the trails
      converge, plus the gathered core grain itself. */
   function glBuildConvergence(g, t, sparkScale) {
-    if (t < 5.6 || t > INTRO.burstAt + 1.5) return;
+    if (t < 5.6 || t > INTRO.burstAt + 2.6) return;
     var bx = g.cx, by = g.topY - g.treeH * 0.045;
     var grow = easeInOut(clamp01((t - 5.9) / (INTRO.burstAt - 5.9)));
     var bt = t - INTRO.burstAt;
-    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.7);
-    if (bt < 0.25) {
+    /* the core lingers as the fountain the tree streams out of */
+    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.15);
+    if (bt < 1.15) {
       var cols = [[1, 0.85, 0.55], [1, 0.97, 0.9], [1, 0.62, 0.66]];
       var n = Math.round(340 * sparkScale);
       for (var i = 0; i < n; i++) {
@@ -3555,11 +3613,12 @@
         glSpark(bx + Math.cos(ang) * rad,
           by + Math.sin(ang) * rad * 0.62 + (1 - q) * g.treeH * 0.1 * (h2 - 0.5),
           (1.1 + 2.2 * h2) * (1 - q * 0.5),
-          grow * Math.sin(q * Math.PI) * 0.5 * (0.4 + 0.6 * h1),
+          grow * Math.sin(q * Math.PI) * 0.5 * (0.4 + 0.6 * h1) *
+            Math.exp(-Math.max(bt, 0) * 1.2),
           cols[i % 3], q > 0.92 ? 0.6 : 0);
       }
     }
-    glSpark(bx, by, (7 + 10 * grow) * (bt > 0 ? 1 + bt : 1),
+    glSpark(bx, by, (7 + 10 * grow) * (bt > 0 ? 1 + Math.min(bt, 1.1) : 1),
       0.75 * coreA, [1, 0.93, 0.78], 0.9);
     glSpark(bx, by, 20 + 26 * grow, 0.20 * coreA, [1, 0.82, 0.55], 0);
   }
@@ -3570,12 +3629,13 @@
       var unit = Math.min(W, H);
       var n = Math.round(520 * sparkScale);
       for (var i = 0; i < n; i++) {
-        var ang = hash01(i * 1.7) * Math.PI * 2;
-        var speed = (0.3 + Math.pow(hash01(i + 99), 1.4) * 0.9) * unit * 0.95;
+        /* gentle release: short ease-out, curling the trails' way */
+        var ang = hash01(i * 1.7) * Math.PI * 2 + bt * 1.1;
+        var speed = (0.3 + Math.pow(hash01(i + 99), 1.4) * 0.9) * unit * 0.42;
         var d = speed * (1 - Math.exp(-bt * 2.4)) / 2.4;
         var x = bx + Math.cos(ang) * d;
-        var y = by + Math.sin(ang) * d * 0.82 + 55 * bt * bt;
-        var alpha = Math.pow(Math.max(0, 1 - bt / 2.2), 1.5) * (0.45 + 0.55 * hash01(i + 7));
+        var y = by + Math.sin(ang) * d * 0.82 + 18 * bt * bt;
+        var alpha = Math.pow(Math.max(0, 1 - bt / 1.7), 1.5) * (0.45 + 0.55 * hash01(i + 7));
         var cols = [[1, 0.85, 0.55], [1, 0.62, 0.6], [1, 0.97, 0.9]];
         glSpark(x, y, 1.1 + hash01(i + 13) * 2.8, alpha, cols[i % 3],
           hash01(i + 21) > 0.96 ? 0.7 : 0);
@@ -3730,7 +3790,7 @@
     gl.drawArrays(gl.POINTS, 0, drawCount);
 
     /* trail head flares */
-    if (intro.active && intro.t < INTRO.burstAt + 1.6) {
+    if (intro.active && intro.t < INTRO.burstAt + 2.6) {
       gl.useProgram(glProgFX);
       var uf = glProgFX.u;
       gl.uniform1f(uf.uMode, 1);
@@ -3759,19 +3819,20 @@
         glDrawQuad(glProgFX);
       });
       /* the gathered core: layered glow that swells as the trails
-         arrive, then breathes out into the release */
+         arrive, then lingers as the fountain the tree streams out of,
+         breathing down slowly while the layers flow in */
       var cbt = intro.t - INTRO.burstAt;
-      if (intro.t > 5.9 && cbt < 1.6) {
+      if (intro.t > 5.9 && cbt < 2.6) {
         var grow = easeInOut(clamp01((intro.t - 5.9) / (INTRO.burstAt - 5.9)));
-        var coreA = cbt < 0 ? grow : Math.exp(-cbt * 1.7);
+        var coreA = cbt < 0 ? grow : Math.exp(-cbt * 1.15);
         gl.uniform2f(uf.uCenter, gg.cx, gg.topY - gg.treeH * 0.045);
         gl.uniform1f(uf.uRadius,
-          (gg.treeH * (0.17 * grow + 0.02)) * (cbt > 0 ? 1 + cbt * 1.5 : 1));
+          (gg.treeH * (0.17 * grow + 0.02)) * (cbt > 0 ? 1 + Math.min(cbt, 1.1) * 1.5 : 1));
         gl.uniform3f(uf.uColor, 1, 0.80, 0.51);
         gl.uniform1f(uf.uAlpha, 0.13 * coreA);
         glDrawQuad(glProgFX);
         gl.uniform1f(uf.uRadius,
-          gg.treeH * 0.06 * (0.4 + 0.6 * grow) * (cbt > 0 ? 1 + cbt : 1));
+          gg.treeH * 0.06 * (0.4 + 0.6 * grow) * (cbt > 0 ? 1 + Math.min(cbt, 1.1) : 1));
         gl.uniform3f(uf.uColor, 1, 0.91, 0.75);
         gl.uniform1f(uf.uAlpha, 0.30 * coreA);
         glDrawQuad(glProgFX);
@@ -3980,18 +4041,28 @@
       p = particles[i2];
       var lx = Math.cos(p.a) * p.r, lz = Math.sin(p.a) * p.r, ly = p.y;
       if (intro.active && intro.t >= INTRO.gatherAt) {
-        /* gather: fly in from a swirling scattered sphere, bottom
-           layers first, each particle on its own slight delay */
-        var gp = clamp01((intro.t - INTRO.gatherAt - p.formDelay * 1.9) / 3.35);
-        var ge = easeSmoother(gp);
-        var sw = (1 - ge) * 1.7;
-        var gx = (p.sx * Math.cos(sw) - p.sz * Math.sin(sw)) * 0.94;
-        var gz = (p.sx * Math.sin(sw) + p.sz * Math.cos(sw)) * 0.94;
-        lx = gx + (lx - gx) * ge;
-        ly = p.sy + (ly - p.sy) * ge;
-        lz = gz + (lz - gz) * ge;
-        p.introA = clamp01(gp * 1.3);
-        p.introS = 0.62 + 0.38 * ge;
+        /* gather (Canvas2D mirror of the GL inflow): each grain leaves
+           the convergence core along one smooth arc into its slot —
+           cubic Bezier in cylindrical tree space, angle sweeping the
+           same way the trails turned, upper layers first so the tree
+           grows downward, speed gentle-steady-soft */
+        var layerC = clamp01(p.y);
+        var hashC = (p.phase * 7.13) % 1;
+        var outerC = clamp01(p.r / Math.max(profile(layerC), 0.001));
+        var startC = INTRO.gatherAt + (1 - layerC) * 0.62 + outerC * 0.14 + hashC * 0.28;
+        var gp = clamp01((intro.t - startC) / (2.35 + 1.45 * (1 - layerC)));
+        var ge = gp + (easeSmoother(gp) - gp) * 0.72;
+        var thC = p.a - (1.05 + (1 - layerC) * 1.55 + hashC * 0.4) * (1 - ge);
+        var y0C = 1.045, ivC = 1 - ge;
+        var rBC = 3 * ivC * ivC * ge * (p.r * 0.42) +
+          3 * ivC * ge * ge * (p.r * 1.05) + ge * ge * ge * p.r;
+        ly = ivC * ivC * ivC * y0C + 3 * ivC * ivC * ge * (y0C + (p.y - y0C) * 0.3) +
+          3 * ivC * ge * ge * (y0C + (p.y - y0C) * 0.74 + 0.025 * (1 - layerC)) +
+          ge * ge * ge * p.y;
+        lx = Math.cos(thC) * rBC;
+        lz = Math.sin(thC) * rBC;
+        p.introA = clamp01(gp / 0.1);
+        p.introS = 0.74 + 0.26 * ge;
       } else if (sc > 0.001) {
         var swirl = sc * 1.4;
         var sxr = p.sx * Math.cos(swirl) - p.sz * Math.sin(swirl);
