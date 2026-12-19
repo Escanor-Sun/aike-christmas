@@ -785,7 +785,7 @@
   <div class="vignette"></div>
   <div id="bubbles"></div>
 
-  <div id="introCaption">星光正在汇聚成树</div>
+  <div id="introCaption">三道星光正在汇聚</div>
   <button id="introPlayBtn" type="button" aria-label="点一下播放动画">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
     点一下播放动画
@@ -933,7 +933,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="#cfeaff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><defs><g id="flakeArm"><path d="M12 12V2.8M12 7.2 9.9 5M12 7.2l2.1-2.2M12 4.9 10.4 3.2M12 4.9l1.6-1.7"/><path d="m12 1.4.9 1.4-.9 1.4-.9-1.4.9-1.4Z" fill="#eaf7ff" stroke="none"/></g></defs><use href="#flakeArm"/><use href="#flakeArm" transform="rotate(60 12 12)"/><use href="#flakeArm" transform="rotate(120 12 12)"/><use href="#flakeArm" transform="rotate(180 12 12)"/><use href="#flakeArm" transform="rotate(240 12 12)"/><use href="#flakeArm" transform="rotate(300 12 12)"/><circle cx="12" cy="12" r="1.35" fill="#eaf7ff" stroke="none"/></svg><span>雪花</span></button>
       <button type="button" class="orn-btn" data-orn="star" aria-pressed="false"><i class="orn-check">✓</i>
         <svg viewBox="0 0 24 24" fill="none"><path d="m12 2.8 2.7 6 6.5.7-4.8 4.4 1.3 6.4L12 17.1l-5.7 3.2 1.3-6.4L2.8 9.5l6.5-.7L12 2.8Z" fill="#ffd76e" stroke="#e8a83e" stroke-width="1.2" stroke-linejoin="round"/></svg><span>星星</span></button>
-      <button type="button" class="orn-btn" data-orn="bell" aria-pressed="false"><i class="orn-check">✓</i>
+      <button type="button" class="orn-btn on" data-orn="bell" aria-pressed="true"><i class="orn-check">✓</i>
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.2a6.4 6.4 0 0 1 6.4 6.4c0 3.4 1.1 4.9 2 6H3.6c.9-1.1 2-2.6 2-6A6.4 6.4 0 0 1 12 4.2Z" fill="#f2c96b"/><circle cx="12" cy="19.6" r="1.9" fill="#b07d1e"/><path d="M12 4.2V2.8" stroke="#ffd98c" stroke-width="1.7" stroke-linecap="round"/></svg><span>铃铛</span></button>
       <button type="button" class="orn-btn" data-orn="cane" aria-pressed="false"><i class="orn-check">✓</i>
         <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 21V8.2a4.6 4.6 0 0 1 9.2 0v1.6" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M8.5 21V8.2a4.6 4.6 0 0 1 9.2 0v1.6" stroke="#e0382f" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="3.2 4.4"/></svg><span>拐杖糖</span></button>
@@ -1474,7 +1474,7 @@
     cane: "拐杖糖", heart: "爱心", chick: "小鸡", minion: "小黄人", nailong: "奶龙"
   };
   var ORNAMENT_ORDER = ["ball", "gift", "snow", "star", "bell", "cane", "heart", "chick", "minion", "nailong"];
-  var selectedOrnaments = { ball: true, gift: true };
+  var selectedOrnaments = { ball: true, gift: true, bell: true };
   var ornaments = [];
   var ornSpots = [0.08, 0.13, 0.18, 0.23, 0.28, 0.33, 0.38, 0.43, 0.48, 0.53, 0.58, 0.63, 0.68, 0.72, 0.77, 0.81, 0.85, 0.89, 0.16, 0.56,
     0.1, 0.26, 0.41, 0.6, 0.75, 0.83, 0.2, 0.47, 0.66, 0.88, 0.31, 0.54, 0.05, 0.36, 0.7, 0.92, 0.44, 0.79];
@@ -1666,7 +1666,7 @@
      instant they sit at the same height and the same radius, exactly
      120 degrees apart, and reach the convergence point together. */
   function trailHead(tr, t) {
-    return easeTrail((t - 0.15) / 2.9);
+    return easeTrail((t - 0.15) / 2.75);
   }
 
   /* The opening is drawn in code on this same canvas — no video file,
@@ -1678,13 +1678,15 @@
      ribbon winds round it, ornaments and the gold star land, Merry
      Christmas appears, fireworks go up, and the UI reveals in stages
      over the same tree — one continuous scene, no cut, no skip.
-     Timeline (seconds, matched to the reference videos): gift lid
-     opens and three trails spiral in 0-3, bright core with cross
-     flare 3-4, burst into stardust 4-5, spiral bands outline the
-     tree 5-6, particles fill it with ornaments and the gold star
-     lands 6-7, red ribbon winds round 7-9, Merry Christmas letters
-     9-10, ground light ring and fireworks 10+, UI reveal 12. */
-  var INTRO = { burstAt: 3.9, gatherAt: 4.55, revealAt: 12.0, endAt: 13.2 };
+     Timeline (seconds, matched to the reference video): three
+     trails sweep in on big arcs and spiral together 0-3, their
+     light condenses into a gift box at the centre 2.5-3.6, the lid
+     swings open and particles pour out 3.9-4.7, the grains stream
+     into the tree while the box blurs, sinks and dissolves
+     4.7-8.6, bells / baubles and the gold star land ~7-8, the red
+     ribbon winds round 7.5-9.5, Merry Christmas letters 9.7-10.7,
+     ground light ring and fireworks 10.4+, UI reveal 12.6. */
+  var INTRO = { burstAt: 4.35, gatherAt: 4.7, revealAt: 12.6, endAt: 13.8 };
   var introPlayBtn = document.getElementById("introPlayBtn");
   var intro = { active: !reduceMotion, uiShown: false, t: 0,
     lastFrameAt: performance.now(), watchdog: null, fallbackTimer: null };
@@ -1770,16 +1772,23 @@
     if (!intro.active) return;
     intro.t += dt;
     var t = intro.t;
-    introF.veil = t < 7 ? seg(t, 0, 7, 0.42, 0.08) : seg(t, 7, INTRO.revealAt, 0.08, 0);
-    introF.auroraBoost = seg(t, 0, 1.0, 0, 0.55) * (t > 9.5 ? seg(t, 9.5, 11.8, 1, 0) : 1);
-    introF.ground = easeOutCubic(clamp01((t - 0.3) / 1.4));
-    introF.form = easeOutCubic(clamp01((t - 4.8) / 1.9));
-    introF.ribbon = easeInOut(clamp01((t - 7.0) / 2.0));
-    introF.orn = easeOutCubic(clamp01((t - 6.1) / 0.9));
-    introF.star = clamp01((t - 6.5) / 0.8);
-    if (t >= 9.0) {
+    introF.veil = t < 8 ? seg(t, 0, 8, 0.42, 0.08) : seg(t, 8, INTRO.revealAt, 0.08, 0);
+    introF.auroraBoost = seg(t, 0, 1.0, 0, 0.55) * (t > 10.2 ? seg(t, 10.2, 12.4, 1, 0) : 1);
+    introF.ground = easeOutCubic(clamp01((t - 2.6) / 1.6));
+    introF.form = easeOutCubic(clamp01((t - 5.0) / 1.9));
+    introF.ribbon = easeInOut(clamp01((t - 7.5) / 2.0));
+    introF.orn = easeOutCubic(clamp01((t - 6.9) / 0.9));
+    introF.star = clamp01((t - 7.3) / 0.8);
+    var cap = t < 2.5 ? "三道星光正在汇聚"
+      : t < 3.85 ? "星光幻化成礼盒"
+      : t < 4.7 ? "礼盒打开啦"
+      : t < 7.6 ? "粒子涌出，汇聚成树"
+      : "铃铛彩带，点亮圣诞树";
+    var capEl = document.getElementById("introCaption");
+    if (capEl && capEl.textContent !== cap) capEl.textContent = cap;
+    if (t >= 9.7) {
       document.body.classList.add("intro-title");
-      showLetters(Math.round(clamp01((t - 9.0) / 1.0) * merryLetters.length));
+      showLetters(Math.round(clamp01((t - 9.7) / 1.0) * merryLetters.length));
     }
     if (t >= INTRO.revealAt) revealUI();
     if (t >= INTRO.endAt) endIntro();
@@ -1799,28 +1808,31 @@
      the three heads spiral in and meet without a kink or a spoke.
      The first head starts front-centre at the foot of the tree, the
      other two mirrored behind it: a symmetric ignition. */
-  var TRAIL_TURNS = 2.35;
+  var TRAIL_TURNS = 1.7;
+  /* where the trails meet and the gift box condenses */
+  function giftCenterY(g) { return g.baseY - g.treeH * 0.44; }
+  function giftMouthY(g) { return g.baseY - g.treeH * 0.53; }
   /* entry arcs like the reference: red sweeps in from the right,
      gold from the upper left, white from the lower left, each on a
      big quadratic arc that lands tangent on the shared helix */
   var TRAILS = [
-    { rgb: "255,72,84", sprite: 0, phase: Math.PI / 2, delay: 0,
-      from: [3.7, 0.30], ctrl: [2.6, -0.06] },
-    { rgb: "255,198,92", sprite: 1, phase: Math.PI / 2 + Math.PI * 2 / 3, delay: 0,
-      from: [-3.8, 1.12], ctrl: [-2.7, 0.72] },
-    { rgb: "255,246,235", sprite: 2, phase: Math.PI / 2 + Math.PI * 4 / 3, delay: 0,
-      from: [-3.6, 0.0], ctrl: [-2.9, 0.50] }
+    { rgb: "255,246,235", sprite: 2, phase: Math.PI / 2, delay: 0,
+      from: [3.6, -0.55], ctrl: [0.67, -0.33] },
+    { rgb: "255,72,84", sprite: 0, phase: Math.PI / 2 + Math.PI * 2 / 3, delay: 0,
+      from: [3.8, 1.15], ctrl: [2.04, 0.99] },
+    { rgb: "255,198,92", sprite: 1, phase: Math.PI / 2 + Math.PI * 4 / 3, delay: 0,
+      from: [-3.8, 0.75], ctrl: [-2.72, 0.66] }
   ];
   var TRAIL_JOIN = 0.42; /* arc hands over to the helix here */
   function helixPoint(tr, u, g) {
+    /* a face-on tightening spiral, like the reference: three strands
+       120 degrees apart curling into one point at the gift centre */
     var ang = tr.phase + u * Math.PI * 2 * TRAIL_TURNS;
-    var rad = g.maxR * 0.98 * Math.pow(1 - u, 1.12);
-    var yNorm = 0.04 + u * 1.005;
+    var rad = g.maxR * 1.5 * Math.pow(1 - u, 1.18);
     var sn = Math.sin(ang), cs = Math.cos(ang);
-    var persp = 1 + sn * (rad / g.maxR) * 0.12;
     return {
-      x: g.cx + cs * rad * persp,
-      y: g.baseY - yNorm * g.treeH + sn * rad * 0.09,
+      x: g.cx + cs * rad,
+      y: giftCenterY(g) - sn * rad * 0.60,
       depth: (sn + 1) / 2
     };
   }
@@ -1845,7 +1857,7 @@
      three strands read as one helix in space instead of three lines
      fighting on a flat page */
   function trailDepthAlpha(depth) {
-    return 0.20 + 0.80 * Math.pow(depth, 1.35);
+    return 0.45 + 0.55 * Math.pow(depth, 1.2);
   }
   function drawTrails(g, t) {
     if (t > INTRO.burstAt + 1.3) return;
@@ -1855,9 +1867,9 @@
       var head = trailHead(tr, t);
       /* after the heads meet, the thread retracts into the core along
          the same helix, following the grains as they wind in */
-      var retract = easeInOut(clamp01((t - INTRO.burstAt) / 1.15));
+      var retract = easeInOut(clamp01((t - 2.9) / 0.85));
       var fade = seg(t, 0.15, 0.8, 0, 1) *
-        (1 - clamp01((t - INTRO.burstAt) / 1.25));
+        (1 - clamp01((t - 2.9) / 0.95));
       if (fade <= 0.01) return;
       var tailLen = 0.52 * (1 - retract * 0.92), chunks = 56;
       for (var pass = 0; pass < 3; pass++) {
@@ -1897,7 +1909,7 @@
       }
       var hp = trailPoint(tr, head, g);
       var hs = 44 * scale * (0.94 + 0.06 * Math.sin(t * 5.2 + tr.phase));
-      var flareFade = seg(t, 0.15, 0.8, 0, 1) * (1 - clamp01((t - INTRO.burstAt) / 0.55));
+      var flareFade = seg(t, 0.15, 0.8, 0, 1) * (1 - clamp01((t - 2.9) / 0.55));
       ctx.globalAlpha = 0.30 * flareFade;
       ctx.drawImage(trailFlares[tr.sprite], hp.x - hs * 0.85, hp.y - hs * 0.85, hs * 1.7, hs * 1.7);
       ctx.globalAlpha = 0.85 * flareFade;
@@ -1911,17 +1923,18 @@
      glow gathers at the meeting point before the release, so the
      starlight visibly collects instead of three heads just colliding. */
   function drawConvergence(g, t) {
-    if (t < 2.4 || t > INTRO.burstAt + 1.6) return;
-    var bx = g.cx, by = g.topY - g.treeH * 0.045;
-    var grow = easeInOut(clamp01((t - 2.55) / (INTRO.burstAt - 2.55)));
+    if (t < 2.2 || t > INTRO.burstAt + 1.6) return;
+    var bx = g.cx, by = giftCenterY(g);
+    var grow = easeInOut(clamp01((t - 2.3) / 0.65));
     var bt = t - INTRO.burstAt;
-    /* after the meeting the core lingers as the fountain the tree
-       streams out of, breathing down slowly instead of vanishing */
-    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.15);
+    /* the core flares as the box condenses, settles into it while
+       the lid is still closed, then flares again as it opens */
+    var coreA = bt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((t - 3.1) / 0.8)))
+      : Math.exp(-bt * 1.4);
     if (bt < 1.15) {
       for (var i = 0; i < 150; i++) {
         var h1 = hash01(i * 1.37 + 4.2), h2 = hash01(i * 2.91 + 8.6);
-        var qRaw = h1 + (t - 2.4) / (1.5 + h2 * 1.0);
+        var qRaw = h1 + (t - 2.2) / (1.5 + h2 * 1.0);
         var q = qRaw - Math.floor(qRaw);
         var ang = h1 * Math.PI * 2 + q * (4.5 + h2 * 2);
         var rad = Math.pow(1 - q, 1.7) * g.maxR * (0.5 + 0.35 * h2);
@@ -1952,7 +1965,7 @@
   function drawBurst(g, t) {
     var bt = t - INTRO.burstAt;
     if (bt < 0 || bt > 2.4) return;
-    var bx = g.cx, by = g.topY - g.treeH * 0.045;
+    var bx = g.cx, by = giftMouthY(g);
     var flash = bt < 0.18 ? (bt / 0.18) * 0.32 : 0.32 * Math.exp(-(bt - 0.18) * 2.5);
     if (flash > 0.01) {
       var fr = Math.max(W, H) * 0.58;
@@ -2003,10 +2016,10 @@
     ctx.globalAlpha = 1;
   }
   var FIREWORKS = [
-    { at: 10.1, x: 0.16, y: 0.2, rgb: "255,198,92", n: 86 },
-    { at: 10.65, x: 0.84, y: 0.16, rgb: "255,110,170", n: 96 },
-    { at: 11.2, x: 0.7, y: 0.3, rgb: "170,220,255", n: 78 },
-    { at: 11.7, x: 0.27, y: 0.3, rgb: "255,120,110", n: 70 }
+    { at: 10.9, x: 0.16, y: 0.2, rgb: "255,198,92", n: 86 },
+    { at: 11.45, x: 0.84, y: 0.16, rgb: "255,110,170", n: 96 },
+    { at: 12.0, x: 0.7, y: 0.3, rgb: "170,220,255", n: 78 },
+    { at: 12.5, x: 0.27, y: 0.3, rgb: "255,120,110", n: 70 }
   ];
   function drawFireworks(t) {
     var unit = Math.min(W, H);
@@ -2056,28 +2069,34 @@
      so it never steals the finished scene. */
   function giftState(t) {
     if (!intro.active) return null;
-    var appear = easeOutCubic(clamp01((t - 0.1) / 0.7));
-    var lid = easeInOut(clamp01((t - 0.35) / 0.85));
-    var stream = easeInOut(clamp01((t - 0.55) / 0.8)) *
-      (1 - easeInOut(clamp01((t - 6.4) / 1.2)));
-    var fade = easeInOut(clamp01((t - 7.4) / 2.0));
+    /* condenses out of the converging trails, sits closed a beat,
+       lid swings open and particles pour out; once the tree is
+       forming the box blurs, sinks and dissolves away */
+    var appearRaw = clamp01((t - 2.5) / 1.05);
+    var appear = easeOutCubic(appearRaw);
+    var lid = easeInOut(clamp01((t - 3.85) / 0.85));
+    var stream = easeInOut(clamp01((t - 4.3) / 0.7)) *
+      (1 - easeInOut(clamp01((t - 7.6) / 1.4)));
+    var fade = easeInOut(clamp01((t - 6.3) / 2.3));
     if (appear <= 0.003 || fade >= 0.999) return null;
-    return { appear: appear, lid: lid, stream: stream, fade: fade,
-      alpha: appear * (1 - fade), blur: fade * 13 };
+    return { appear: appear, appearRaw: appearRaw, lid: lid, stream: stream,
+      fade: fade, alpha: appear * (1 - fade), blur: fade * 16 };
   }
   function drawGiftBox(g, time) {
     var st = giftState(intro.t);
     if (!st) return;
-    var bw = Math.max(46, Math.min(96, g.maxR * 0.34));
-    var bh = bw * 0.78;
-    var cx = g.cx, baseY = g.baseY + g.maxR * 0.085;
+    var bw = Math.max(86, Math.min(196, g.maxR * 0.74));
+    var bh = bw * 0.76;
+    var cx = g.cx;
+    var baseY = giftCenterY(g) + bh / 2 + st.fade * g.treeH * 0.30 +
+      Math.sin(time * 1.3) * 3 * (1 - st.fade);
     var topY = baseY - bh;
     ctx.save();
     ctx.globalAlpha = st.alpha;
     if (st.blur > 0.4 && "filter" in ctx) ctx.filter = "blur(" + st.blur.toFixed(1) + "px)";
-    /* rise-in + dissolve sink */
-    ctx.translate(cx, baseY + (1 - st.appear) * 16 + st.fade * 10);
-    var gs = 0.92 + 0.08 * st.appear + st.fade * 0.05;
+    /* condense-in from the light, then dissolve */
+    ctx.translate(cx, baseY);
+    var gs = (0.5 + 0.5 * easeOutBack(st.appearRaw)) * (1 + st.fade * 0.08);
     ctx.scale(gs, gs);
     ctx.translate(-cx, -baseY);
     /* warm pool of light under the box */
@@ -2113,6 +2132,28 @@
     ctx.strokeStyle = "rgba(255,214,140,.55)";
     ctx.lineWidth = Math.max(1, bw * 0.016);
     roundRectPath(cx - bw / 2, topY, bw, bh, bw * 0.07); ctx.stroke();
+    ctx.save();
+    roundRectPath(cx - bw / 2, topY, bw, bh, bw * 0.07); ctx.clip();
+    var sheen = ctx.createRadialGradient(cx - bw * 0.3, topY + bh * 0.12, 0,
+      cx - bw * 0.3, topY + bh * 0.12, bw * 0.95);
+    sheen.addColorStop(0, "rgba(255,220,200,.34)");
+    sheen.addColorStop(0.55, "rgba(255,190,190,.08)");
+    sheen.addColorStop(1, "rgba(255,190,190,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(cx - bw / 2, topY, bw, bh);
+    ctx.fillStyle = "rgba(255,217,140,.5)";
+    for (var dy2 = 0; dy2 < 4; dy2++) for (var dx2 = 0; dx2 < 6; dx2++) {
+      var dotX = cx - bw / 2 + bw * (0.1 + dx2 * 0.16) + (dy2 % 2) * bw * 0.07;
+      var dotY = topY + bh * (0.16 + dy2 * 0.24);
+      if (Math.abs(dotX - cx) < bw * 0.13) continue;
+      ctx.beginPath(); ctx.arc(dotX, dotY, Math.max(1.2, bw * 0.012), 0, Math.PI * 2); ctx.fill();
+    }
+    var shade = ctx.createLinearGradient(0, topY + bh * 0.55, 0, baseY);
+    shade.addColorStop(0, "rgba(60,0,14,0)");
+    shade.addColorStop(1, "rgba(60,0,14,.42)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - bw / 2, topY, bw, bh);
+    ctx.restore();
     /* gold ribbon cross */
     var ribGrad = ctx.createLinearGradient(cx - bw * 0.09, 0, cx + bw * 0.09, 0);
     ribGrad.addColorStop(0, "#b07d1e"); ribGrad.addColorStop(0.5, "#ffe9a8");
@@ -2141,8 +2182,8 @@
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(cx - bw * 0.47, topY + bh * 0.10);
-      ctx.lineTo(cx - bw * 0.47 - Math.sin(st.lid * 0.34) * bw * 0.10,
-        topY + bh * 0.02 - Math.cos(st.lid * 0.34) * bh * 0.10);
+      ctx.lineTo(cx - bw * 0.47 - Math.sin(st.lid * 0.88) * bw * 0.10,
+        topY + bh * 0.02 - Math.cos(st.lid * 0.88) * bh * 0.10);
       ctx.stroke();
       ctx.restore();
     }
@@ -2150,7 +2191,7 @@
        tilted behind the mouth; the bow rides on it */
     ctx.save();
     ctx.translate(cx - bw * 0.48, topY + bh * 0.05);
-    ctx.rotate(-st.lid * 0.34 + Math.sin(time * 1.6) * 0.012 * st.lid);
+    ctx.rotate(-st.lid * 0.88 + Math.sin(time * 1.6) * 0.012 * st.lid);
     var lidW = bw * 1.12, lidH = bh * 0.30;
     var lidGrad = ctx.createLinearGradient(0, -lidH, lidW, 0);
     lidGrad.addColorStop(0, "#7d0a1e"); lidGrad.addColorStop(0.45, "#d92b3a");
@@ -2188,13 +2229,17 @@
 
   /* Canvas2D mirror of the gift stream (GL path builds it as sparks) */
   function giftStreamPoint(g, q, h1, h2, t) {
+    /* grains fountain out of the mouth (y ~ 0.53) and spread over
+       the whole tree silhouette, spiralling as they go */
     var ang = h1 * Math.PI * 2 + q * (7.5 + h2 * 3.5) + t * 0.35;
-    var yN = Math.pow(q, 0.92);
-    var rad = g.maxR * (0.05 + profile(Math.min(yN, 1)) * 0.72) *
-      Math.sin(Math.min(q * 1.15, 1) * Math.PI * 0.5) * (0.75 + h2 * 0.45);
+    var qe = q * q * (3 - 2 * q);
+    var yTarget = 0.04 + h1 * 0.92;
+    var yN = 0.53 + (yTarget - 0.53) * qe + Math.sin(q * Math.PI) * 0.07;
+    var rad = g.maxR * profile(Math.min(Math.max(yN, 0), 1)) * 0.82 *
+      Math.sin(Math.min(q * 1.3, 1) * Math.PI * 0.5) * (0.7 + h2 * 0.5);
     return {
       x: g.cx + Math.cos(ang) * rad,
-      y: g.baseY + g.maxR * 0.02 - yN * g.treeH * 1.0 + Math.sin(ang) * rad * 0.10,
+      y: g.baseY - yN * g.treeH + Math.sin(ang) * rad * 0.10,
       depth: (Math.sin(ang) + 1) / 2
     };
   }
@@ -3440,24 +3485,22 @@
     "   easing to zero exactly at the convergence point */",
     "vec3 helixScreen(float u, float trailId, float seed){",
     "  float phase = 1.5708 + trailId * 2.0944;",
-    "  float ang = phase + u * 14.7655",
+    "  float ang = phase + u * 10.6814",
     "            + (hash1(seed + 7.3) - 0.5) * 0.05 * (1.0 - u);",
-    "  float rad = 0.98 * uGeom.w * pow(max(1.0 - u, 0.0), 1.12);",
+    "  float rad = 1.5 * uGeom.w * pow(max(1.0 - u, 0.0), 1.18);",
     "  rad *= 1.0 + (hash1(seed) - 0.5) * 0.11 * (1.0 - u * 0.75);",
-    "  float yNorm = 0.04 + u * 1.005;",
     "  float sn = sin(ang);",
-    "  float persp = 1.0 + sn * (rad / uGeom.w) * 0.12;",
     "  float jy = (hash1(seed + 41.7) - 0.5) * uGeom.z * 0.016 * (1.0 - u * 0.65);",
-    "  return vec3(uGeom.x + cos(ang) * rad * persp,",
-    "              uGeom.y - yNorm * uGeom.z + sn * rad * 0.09 + jy,",
+    "  return vec3(uGeom.x + cos(ang) * rad,",
+    "              uGeom.y - 0.44 * uGeom.z - sn * rad * 0.60 + jy,",
     "              (sn + 1.0) * 0.5); }",
     "vec3 trailScreen(float s, float trailId, float seed){",
     "  float u = clamp01(s);",
     "  if (u >= 0.42) return helixScreen(u, trailId, seed);",
-    "  vec2 fromP = trailId < 0.5 ? vec2(3.7, 0.30)",
-    "    : (trailId < 1.5 ? vec2(-3.8, 1.12) : vec2(-3.6, 0.0));",
-    "  vec2 ctrlP = trailId < 0.5 ? vec2(2.6, -0.06)",
-    "    : (trailId < 1.5 ? vec2(-2.7, 0.72) : vec2(-2.9, 0.50));",
+    "  vec2 fromP = trailId < 0.5 ? vec2(3.6, -0.55)",
+    "    : (trailId < 1.5 ? vec2(3.8, 1.15) : vec2(-3.8, 0.75));",
+    "  vec2 ctrlP = trailId < 0.5 ? vec2(0.67, -0.33)",
+    "    : (trailId < 1.5 ? vec2(2.04, 0.99) : vec2(-2.72, 0.66));",
     "  float q = u / 0.42;",
     "  float qe = q * q * (3.0 - 2.0 * q) * 0.35 + q * 0.65;",
     "  vec3 join = helixScreen(0.42, trailId, seed);",
@@ -3533,13 +3576,13 @@
     "      float hashB = hash1(aTrail.z + 17.9);",
     "      float layer = clamp01(aTree.z);",
     "      float outer = clamp01(aTree.y / max(profile(layer), 0.001));",
-    "      float layerStart = uGatherAt + (1.0 - layer) * 0.38 + outer * 0.09 + hashA * 0.17;",
+    "      float layerStart = uGatherAt + abs(layer - 0.46) * 0.55 + outer * 0.12 + hashA * 0.18;",
     "      float coreAt = uBurstAt + (aTrail.x < 2.5 ? 0.14 + aTrail.y * 1.15 : hashB * 0.22);",
     "      float startAt = max(layerStart, coreAt);",
     "      if (uIntroT < uBurstAt) {",
     "        if (aTrail.x < 2.5) {",
     "          /* one shared clock: same height, same radius, 120 apart */",
-    "          float hp2 = clamp01((uIntroT - 0.15) / 2.9);",
+    "          float hp2 = clamp01((uIntroT - 0.15) / 2.75);",
     "          float head = hp2 - 0.45 * sin(hp2 * 6.28318) / 6.28318;",
     "          float s = head - aTrail.y;",
     "          vec3 tp = trailScreen(max(s, 0.0), aTrail.x, aTrail.z);",
@@ -3547,7 +3590,8 @@
     "          float born = smoothstep(0.0, 0.05, s);",
     "          float headGlow = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
     "          pos = tp.xy;",
-    "          alpha = born * taper * headGlow * (0.20 + 0.80 * pow(tp.z, 1.35)) * 0.26;",
+    "          alpha = born * taper * headGlow * (0.45 + 0.55 * pow(tp.z, 1.2)) * 0.26" +
+    "                * (1.0 - smoothstep(2.9, 3.7, uIntroT) * 0.94);",
     "        } else {",
     "          alpha = 0.0; /* off-trail grains wait inside the core glow */",
     "        }",
@@ -3563,20 +3607,20 @@
     "        float taper = pow(clamp01(1.0 - aTrail.y / 0.52), 1.55);",
     "        float headGlow = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
     "        pos = tp.xy;",
-    "        alpha = taper * headGlow * (0.20 + 0.80 * pow(tp.z, 1.35)) * 0.26 * (1.0 + 0.35 * wE);",
+    "        alpha = taper * headGlow * (0.45 + 0.55 * pow(tp.z, 1.2)) * 0.26 * (1.0 + 0.35 * wE) * 0.35;",
     "        size *= 0.68 + 0.06 * wE;",
     "      } else {",
     "        /* inflow: speed eases in gently, holds a steady middle, then",
     "           settles softly (linear blended with smootherstep) */",
-    "        float dur = (1.25 + 0.8 * (1.0 - layer)) * (0.94 + hashB * 0.12);",
+    "        float dur = (1.55 + 0.5 * abs(layer - 0.46)) * (0.94 + hashB * 0.12);",
     "        float gp = clamp01((uIntroT - startAt) / dur);",
     "        float geS = gp * gp * gp * (gp * (gp * 6.0 - 15.0) + 10.0);",
     "        float ge = mix(gp, geS, 0.72);",
-    "        float sweep = 1.05 + (1.0 - layer) * 1.55 + hashA * 0.40;",
+    "        float sweep = 1.05 + abs(layer - 0.46) * 1.6 + hashA * 0.40;",
     "        float th = aTree.x - sweep * (1.0 - ge);",
-    "        float r1 = aTree.y; float y1 = aTree.z; float y0 = 1.045;",
-    "        float rC1 = r1 * 0.42; float yC1 = mix(y0, y1, 0.30);",
-    "        float rC2 = r1 * 1.05; float yC2 = mix(y0, y1, 0.74) + 0.025 * (1.0 - layer);",
+    "        float r1 = aTree.y; float y1 = aTree.z; float y0 = 0.53;",
+    "        float rC1 = r1 * 0.25; float yC1 = mix(y0, y1, 0.25) + 0.06;",
+    "        float rC2 = r1 * 1.08; float yC2 = mix(y0, y1, 0.74) + 0.025;",
     "        float iv = 1.0 - ge;",
     "        float rB = 3.0 * iv * iv * ge * rC1 + 3.0 * iv * ge * ge * rC2 + ge * ge * ge * r1;",
     "        float yB = iv * iv * iv * y0 + 3.0 * iv * iv * ge * yC1",
@@ -3596,7 +3640,7 @@
     "          vec3 tpC = trailScreen(1.0, aTrail.x, aTrail.z);",
     "          float taperC = pow(clamp01(1.0 - aTrail.y / 0.52), 1.55);",
     "          float headGlowC = 0.5 + 0.85 * exp(-aTrail.y * 17.0);",
-    "          coreAlpha = taperC * headGlowC * (0.20 + 0.80 * pow(tpC.z, 1.35)) * 0.26 * 1.35;",
+    "          coreAlpha = taperC * headGlowC * (0.45 + 0.55 * pow(tpC.z, 1.2)) * 0.26 * 0.5;",
     "        }",
     "        alpha = mix(coreAlpha, streamAlpha, smoothstep(0.0, 0.22, gp));",
     "        size *= 0.74 + 0.26 * ge;",
@@ -4027,9 +4071,9 @@
       var head = trailHead(tr, t);
       /* after the heads meet, the thread retracts into the core along
          the same helix, following the grains as they wind in */
-      var retract = easeInOut(clamp01((t - INTRO.burstAt) / 1.15));
+      var retract = easeInOut(clamp01((t - 2.9) / 0.85));
       var fade = seg(t, 0.15, 0.8, 0, 1) *
-        (1 - clamp01((t - INTRO.burstAt) / 1.25));
+        (1 - clamp01((t - 2.9) / 0.95));
       if (fade <= 0.01) return;
       var rgb = glRgbFloat(tr.rgb);
       var tailLen = 0.52 * (1 - retract * 0.92), segs = 230;
@@ -4129,18 +4173,18 @@
   /* Fine dust spiralling into the meeting point while the trails
      converge, plus the gathered core grain itself. */
   function glBuildConvergence(g, t, sparkScale) {
-    if (t < 2.4 || t > INTRO.burstAt + 1.6) return;
-    var bx = g.cx, by = g.topY - g.treeH * 0.045;
-    var grow = easeInOut(clamp01((t - 2.55) / (INTRO.burstAt - 2.55)));
+    if (t < 2.2 || t > INTRO.burstAt + 1.6) return;
+    var bx = g.cx, by = giftCenterY(g);
+    var grow = easeInOut(clamp01((t - 2.3) / 0.65));
     var bt = t - INTRO.burstAt;
-    /* the core lingers as the fountain the tree streams out of */
-    var coreA = bt < 0 ? grow : Math.exp(-bt * 1.15);
+    var coreA = bt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((t - 3.1) / 0.8)))
+      : Math.exp(-bt * 1.4);
     if (bt < 1.15) {
       var cols = [[1, 0.85, 0.55], [1, 0.97, 0.9], [1, 0.62, 0.66]];
       var n = Math.round(560 * sparkScale);
       for (var i = 0; i < n; i++) {
         var h1 = hash01(i * 1.37 + 4.2), h2 = hash01(i * 2.91 + 8.6);
-        var qRaw = h1 + (t - 2.4) / (1.5 + h2 * 1.0);
+        var qRaw = h1 + (t - 2.2) / (1.5 + h2 * 1.0);
         var q = qRaw - Math.floor(qRaw);
         var ang = h1 * Math.PI * 2 + q * (4.5 + h2 * 2);
         var rad = Math.pow(1 - q, 1.7) * g.maxR * (0.5 + 0.35 * h2);
@@ -4217,7 +4261,7 @@
         cols[fi2 % 4], fh1 > 0.96 ? 0.8 : 0);
     }
     /* the bright heart of the stream right at the box mouth */
-    var mx = g.cx, my = g.baseY + g.maxR * 0.02;
+    var mx = g.cx, my = giftMouthY(g);
     var pulse = 0.9 + 0.1 * Math.sin(t * 3.1);
     glSpark(mx, my, 30 * pulse, 0.26 * st.stream * st.alpha, [1, 0.85, 0.6], 0);
     glSpark(mx, my, 13 * pulse, 0.55 * st.stream * st.alpha, [1, 0.95, 0.85], 0.7);
@@ -4225,7 +4269,7 @@
   function glBuildBurstAndFireworks(g, t, sparkScale) {
     var bt = t - INTRO.burstAt;
     if (bt >= 0 && bt <= 2.4) {
-      var bx = g.cx, by = g.topY - g.treeH * 0.045;
+      var bx = g.cx, by = giftMouthY(g);
       var unit = Math.min(W, H);
       var n = Math.round(520 * sparkScale);
       for (var i = 0; i < n; i++) {
@@ -4379,7 +4423,7 @@
     if (glRibbonN > 0) {
       gl.useProgram(glProgRibbon);
       gl.uniform2f(glProgRibbon.u.uView, W, H);
-      gl.uniform1f(glProgRibbon.u.uReveal, intro.active && intro.t < 9.2
+      gl.uniform1f(glProgRibbon.u.uReveal, intro.active && intro.t < 9.8
         ? introF.ribbon : 1);
       gl.bindBuffer(gl.ARRAY_BUFFER, glRibbonBuf);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, glRibbonData.subarray(0, glRibbonN * 9));
@@ -4417,7 +4461,7 @@
       TRAILS.forEach(function (tr) {
         if (intro.t <= 0.15) return;
         var fade = seg(intro.t, 0.35, 1.25, 0, 1) *
-          (1 - clamp01((intro.t - INTRO.burstAt) / 0.55));
+          (1 - clamp01((intro.t - 2.9) / 0.55));
         if (fade <= 0.01) return;
         var hp = trailPoint(tr, trailHead(tr, intro.t), gg);
         var rgb = glRgbFloat(tr.rgb);
@@ -4439,10 +4483,11 @@
          arrive, then lingers as the fountain the tree streams out of,
          breathing down slowly while the layers flow in */
       var cbt = intro.t - INTRO.burstAt;
-      if (intro.t > 2.55 && cbt < 1.6) {
-        var grow = easeInOut(clamp01((intro.t - 2.55) / (INTRO.burstAt - 2.55)));
-        var coreA = cbt < 0 ? grow : Math.exp(-cbt * 1.15);
-        gl.uniform2f(uf.uCenter, gg.cx, gg.topY - gg.treeH * 0.045);
+      if (intro.t > 2.3 && cbt < 1.6) {
+        var grow = easeInOut(clamp01((intro.t - 2.3) / 0.65));
+        var coreA = cbt < 0 ? grow * (1 - 0.55 * easeInOut(clamp01((intro.t - 3.1) / 0.8)))
+          : Math.exp(-cbt * 1.4);
+        gl.uniform2f(uf.uCenter, gg.cx, giftCenterY(gg));
         gl.uniform1f(uf.uRadius,
           (gg.treeH * (0.17 * grow + 0.02)) * (cbt > 0 ? 1 + Math.min(cbt, 1.1) * 1.5 : 1));
         gl.uniform3f(uf.uColor, 1, 0.80, 0.51);
@@ -4464,7 +4509,7 @@
         var ub = glProgFX.u;
         gl.uniform1f(ub.uMode, 2);
         gl.uniform2f(ub.uView, W, H);
-        gl.uniform2f(ub.uCenter, gg.cx, gg.topY - gg.treeH * 0.045);
+        gl.uniform2f(ub.uCenter, gg.cx, giftMouthY(gg));
         gl.uniform1f(ub.uBurstT, bt);
         glDrawQuad(glProgFX);
         gl.useProgram(glProgPoint);
@@ -4636,7 +4681,7 @@
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(g.cx, groundY, g.maxR * 1.7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    var ringIn = intro.active ? easeInOut(clamp01((intro.t - 9.8) / 1.0)) : 1;
+    var ringIn = intro.active ? easeInOut(clamp01((intro.t - 10.4) / 1.0)) : 1;
     for (var ring = 0; ring < 3; ring++) {
       var rw = g.maxR * (0.72 + ring * 0.42) * (1 + sc * 0.25);
       ctx.beginPath();
@@ -4718,15 +4763,15 @@
         var layerC = clamp01(p.y);
         var hashC = (p.phase * 7.13) % 1;
         var outerC = clamp01(p.r / Math.max(profile(layerC), 0.001));
-        var startC = INTRO.gatherAt + (1 - layerC) * 0.38 + outerC * 0.09 + hashC * 0.17;
-        var gp = clamp01((intro.t - startC) / (1.25 + 0.8 * (1 - layerC)));
+        var startC = INTRO.gatherAt + Math.abs(layerC - 0.46) * 0.55 + outerC * 0.12 + hashC * 0.18;
+        var gp = clamp01((intro.t - startC) / (1.55 + 0.5 * Math.abs(layerC - 0.46)));
         var ge = gp + (easeSmoother(gp) - gp) * 0.72;
-        var thC = p.a - (1.05 + (1 - layerC) * 1.55 + hashC * 0.4) * (1 - ge);
-        var y0C = 1.045, ivC = 1 - ge;
-        var rBC = 3 * ivC * ivC * ge * (p.r * 0.42) +
-          3 * ivC * ge * ge * (p.r * 1.05) + ge * ge * ge * p.r;
-        ly = ivC * ivC * ivC * y0C + 3 * ivC * ivC * ge * (y0C + (p.y - y0C) * 0.3) +
-          3 * ivC * ge * ge * (y0C + (p.y - y0C) * 0.74 + 0.025 * (1 - layerC)) +
+        var thC = p.a - (1.05 + Math.abs(layerC - 0.46) * 1.6 + hashC * 0.4) * (1 - ge);
+        var y0C = 0.53, ivC = 1 - ge;
+        var rBC = 3 * ivC * ivC * ge * (p.r * 0.25) +
+          3 * ivC * ge * ge * (p.r * 1.08) + ge * ge * ge * p.r;
+        ly = ivC * ivC * ivC * y0C + 3 * ivC * ivC * ge * (y0C + (p.y - y0C) * 0.25 + 0.06) +
+          3 * ivC * ge * ge * (y0C + (p.y - y0C) * 0.74 + 0.025) +
           ge * ge * ge * p.y;
         lx = Math.cos(thC) * rBC;
         lz = Math.sin(thC) * rBC;
