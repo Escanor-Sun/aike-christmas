@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 42%, #0a1f14 0%, #04120b 46%, #010403 100%);
+    font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+    color: #e8e6df;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: ew-resize;
+  }
+  canvas { position: fixed; inset: 0; display: block; }
+  #snow { z-index: 1; }
+  #scene { z-index: 2; }
+  #vignette {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(90% 75% at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+
+  header {
+    position: fixed; z-index: 5; top: 0; left: 0; right: 0;
+    padding-top: max(20px, 3.6vh);
+    text-align: center; pointer-events: none;
+    opacity: 0; animation: fadeDown 1.6s ease .35s forwards;
+  }
+  h1 {
+    margin: 0; font-weight: 500; line-height: 1.05;
+    font-size: clamp(38px, 7.2vw, 68px);
+    letter-spacing: .14em; text-indent: .14em;
+    background: linear-gradient(180deg, #f6e7bd 0%, #ecd29a 45%, #cfa75e 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #ecd29a;
+    filter: drop-shadow(0 0 14px rgba(236,210,154,.22));
+  }
+  .to {
+    margin-top: 10px;
+    font-size: clamp(19px, 3.4vw, 27px);
+    font-style: italic; letter-spacing: .22em; text-indent: .22em;
+    color: rgba(232,234,238,.92);
+    text-shadow: 0 0 12px rgba(200,215,235,.25);
+  }
+
+  #starWrap {
+    position: fixed; z-index: 4; left: 50%; top: 19%;
+    width: clamp(36px, 6.4vh, 56px); aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    perspective: 420px; pointer-events: none;
+    opacity: 0; transition: opacity 1.4s ease;
+  }
+  #starWrap.on { opacity: 1; }
+  #starTwinkle { width: 100%; height: 100%; animation: twinkle 2.6s ease-in-out infinite; }
+  #starSpin { width: 100%; height: 100%; transform-style: preserve-3d; animation: starSpin 7s linear infinite; }
+  #starSpin svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 10px rgba(246,231,189,.75)) drop-shadow(0 0 26px rgba(236,210,154,.35)); }
+  @keyframes starSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+  @keyframes twinkle { 0%,100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.09); opacity: 1; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .sign {
+    position: fixed; z-index: 5; pointer-events: none;
+    right: max(22px, 4vw);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 52px);
+    font-size: clamp(19px, 3.2vw, 26px);
+    font-style: italic; letter-spacing: .18em;
+    color: rgba(232,234,238,.9);
+    text-shadow: 0 0 12px rgba(200,215,235,.22);
+    opacity: 0; animation: fadeUp 1.4s ease .9s forwards;
+  }
+  .hint {
+    position: fixed; z-index: 5; left: 0; right: 0; pointer-events: none;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+    text-align: center;
+    font-size: 13px; letter-spacing: .42em; text-indent: .42em;
+    color: rgba(220,225,232,.78);
+    opacity: 0; animation: fadeUp 1.4s ease 1.2s forwards;
+  }
+  .hint .touch { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    .hint .mouse { display: none; }
+    .hint .touch { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header, .sign, .hint { animation-duration: .01s; animation-delay: 0s; }
+    #starSpin, #starTwinkle { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+
+<header id="head">
+  <h1>Merry Christmas</h1>
+  <div class="to" id="toLine">To: xxx</div>
+</header>
+
+<div id="starWrap" aria-hidden="true">
+  <div id="starTwinkle"><div id="starSpin">
+    <svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdf3d3"/>
+          <stop offset=".55" stop-color="#f0d79c"/>
+          <stop offset="1" stop-color="#d9b267"/>
+        </linearGradient>
+      </defs>
+      <polygon fill="url(#sg)" points="50,2 61.8,36.1 98,36.6 69.1,58.2 79.4,93.4 50,72.6 20.6,93.4 30.9,58.2 2,36.6 38.2,36.1"/>
+    </svg>
+  </div></div>
+</div>
+
+<div class="sign" id="signLine">-- xxx</div>
+<div class="hint"><span class="mouse">MOVE TO ROTATE</span><span class="touch">DRAG TO ROTATE</span></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Optional personalisation: ?to=Name&from=Name */
+  try {
+    var q = new URLSearchParams(location.search);
+    var to = (q.get("to") || "").trim().slice(0, 40);
+    var from = (q.get("from") || "").trim().slice(0, 40);
+    if (to) document.getElementById("toLine").textContent = "To: " + to;
+    if (from) document.getElementById("signLine").textContent = "-- " + from;
+  } catch (e) { /* keep defaults */ }
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var snowCanvas = document.getElementById("snow");
+  var canvas = document.getElementById("scene");
+  var starWrap = document.getElementById("starWrap");
+  var head = document.getElementById("head");
+
+  var gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false })
+        || canvas.getContext("experimental-webgl");
+  var sctx = snowCanvas.getContext("2d");
+  if (!gl) {
+    document.querySelector(".hint").textContent = "WEBGL NOT SUPPORTED";
+    return;
+  }
+
+  /* ---------------- shaders ---------------- */
+  var VS = [
+    "attribute vec3 aStart;",
+    "attribute vec3 aTarget;",
+    "attribute vec3 aColor;",
+    "attribute float aSize;",
+    "attribute float aSeed;",
+    "attribute float aDelay;",
+    "attribute float aKind;",   /* 0 tree, 1 spiral, 2 base ring */
+    "attribute float aT;",      /* spiral progress 0 bottom -> 1 top */
+    "uniform float uTime;",
+    "uniform float uIntro;",    /* 0..1 fly-in */
+    "uniform float uSpiral;",   /* 0..1 spiral reveal */
+    "uniform float uRotY;",
+    "uniform vec2 uRes;",
+    "uniform vec2 uCenter;",    /* px: x centre, y centre of tree */
+    "uniform float uTreeH;",    /* px */
+    "uniform float uTreeR;",    /* px */
+    "uniform float uBaseY;",    /* px */
+    "uniform float uDpr;",
+    "uniform float uPass;",     /* 0 = spiral-back + tree + ring, 1 = spiral-front */
+    "varying vec3 vColor;",
+    "varying float vAlpha;",
+    "void main() {",
+    "  float p = clamp((uIntro - aDelay) / max(0.0001, 1.0 - aDelay), 0.0, 1.0);",
+    "  float e = 1.0 - pow(1.0 - p, 3.0);",
+    "  vec3 pos = mix(aStart, aTarget, e);",
+    "  float swirl = (1.0 - e) * 1.6;",
+    "  float cs = cos(swirl), sn = sin(swirl);",
+    "  pos.xz = mat2(cs, -sn, sn, cs) * pos.xz;",
+    "  float cr = cos(uRotY), sr = sin(uRotY);",
+    "  vec3 rp = pos;",
+    "  rp.x = pos.x * cr + pos.z * sr;",
+    "  rp.z = -pos.x * sr + pos.z * cr;",
+    "  float depth = clamp(rp.z, -1.25, 1.25);",
+    "  float persp = 1.0 + depth * 0.16;",
+    "  float sx = uCenter.x + rp.x * uTreeR * persp;",
+    "  float sy = uBaseY - rp.y * uTreeH;",
+    "  sy = uCenter.y + (sy - uCenter.y) * persp;",
+    "  if (aKind > 1.5) sy += rp.z * uTreeR * 0.14;", /* ground ring ellipse */
+    "  gl_Position = vec4(sx / uRes.x * 2.0 - 1.0, 1.0 - sy / uRes.y * 2.0, 0.0, 1.0);",
+    "  float tw = 0.82 + 0.18 * sin(uTime * (1.1 + fract(aSeed * 7.31) * 1.7) + aSeed * 40.0);",
+    "  float bright = 0.74 + 0.88 * (depth * 0.5 + 0.5);",
+    "  float alpha = smoothstep(0.0, 0.14, p);",
+    "  float sizeMul = 1.0;",
+    "  if (aKind > 0.5 && aKind < 1.5) {",            /* golden spiral */
+    "    float edge = uSpiral * 1.12;",
+    "    alpha *= 1.0 - smoothstep(edge - 0.09, edge, aT);",
+    "    float flow = 0.72 + 0.5 * pow(0.5 + 0.5 * sin(aT * 34.0 - uTime * 3.2), 2.0);",
+    "    float headGlow = exp(-abs(aT - edge) * 16.0) * step(0.001, uSpiral) * step(uSpiral, 0.999);",
+    "    bright *= flow + headGlow * 1.1;",
+    "    sizeMul = 1.0 + headGlow * 0.9;",
+    "    alpha *= mix(0.16, 1.0, depth * 0.5 + 0.5);",
+    "    if (uPass < 0.5 && depth >= 0.0) alpha = 0.0;",
+    "    if (uPass > 0.5 && depth < 0.0) alpha = 0.0;",
+    "  } else if (uPass > 0.5) {",
+    "    alpha = 0.0;",
+    "  }",
+    "  if (aKind > 1.5) { alpha *= smoothstep(0.72, 1.0, uIntro) * 0.85; bright *= 0.9; }",
+    "  vColor = aColor * bright * tw;",
+    "  vAlpha = alpha;",
+    "  float px = aSize * sizeMul * persp * uDpr * clamp(uTreeH / 620.0, 0.78, 1.30);",
+    "  gl_PointSize = alpha <= 0.001 ? 0.0 : max(px, 1.0);",
+    "}"
+  ].join("\n");
+
+  var FS = [
+    "precision mediump float;",
+    "varying vec3 vColor;",
+    "varying float vAlpha;",
+    "void main() {",
+    "  if (vAlpha <= 0.001) discard;",
+    "  vec2 d = gl_PointCoord - 0.5;",
+    "  float r = length(d);",
+    "  float a = smoothstep(0.5, 0.40, r) * vAlpha;", /* crisp disc, ~1px edge */
+    "  if (a <= 0.001) discard;",
+    "  gl_FragColor = vec4(vColor, a);",
+    "}"
+  ].join("\n");
+
+  function compile(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    return s;
+  }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  var loc = {};
+  ["aStart","aTarget","aColor","aSize","aSeed","aDelay","aKind","aT"].forEach(function (n) {
+    loc[n] = gl.getAttribLocation(prog, n);
+  });
+  var uni = {};
+  ["uTime","uIntro","uSpiral","uRotY","uRes","uCenter","uTreeH","uTreeR","uBaseY","uDpr","uPass"].forEach(function (n) {
+    uni[n] = gl.getUniformLocation(prog, n);
+  });
+
+  /* ---------------- particle generation ---------------- */
+  var isSmall = Math.min(window.innerWidth, window.innerHeight) < 620;
+  var TREE_N = isSmall ? 9200 : 8200;
+  var SPIRAL_N = isSmall ? 950 : 1300;
+  var RING_N = isSmall ? 420 : 650;
+  var N = TREE_N + SPIRAL_N + RING_N;
+
+  var start = new Float32Array(N * 3);
+  var target = new Float32Array(N * 3);
+  var color = new Float32Array(N * 3);
+  var size = new Float32Array(N);
+  var seed = new Float32Array(N);
+  var delay = new Float32Array(N);
+  var kind = new Float32Array(N);
+  var tval = new Float32Array(N);
+
+  function hex(h) {
+    return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+  }
+  var GREENS = ["#11603e", "#147a4d", "#1b9159", "#23a866", "#2fbf71", "#46d483", "#6fe3a1"].map(hex);
+  var MINT = hex("#b8f4cf"), GOLD = hex("#f2d488"), GOLD2 = hex("#d9a94f"),
+      RED = hex("#e5484d"), SILVER = hex("#e8ecf2"), TRUNK = hex("#6b4a2b");
+
+  function treeRadius(y) { return Math.pow(Math.max(0, 1 - y), 0.88); }
+  function put(i, tx, ty, tz, col, sz, k, t, dly) {
+    target[i * 3] = tx; target[i * 3 + 1] = ty; target[i * 3 + 2] = tz;
+    /* scattered start: a wide shell around the tree, flies in while spinning */
+    var a = Math.random() * Math.PI * 2;
+    var rr = 1.25 + Math.random() * 1.15;
+    start[i * 3] = Math.cos(a) * rr;
+    start[i * 3 + 1] = -0.05 + Math.random() * 1.3;
+    start[i * 3 + 2] = Math.sin(a) * rr;
+    var j = 0.9 + Math.random() * 0.2;
+    color[i * 3] = col[0] * j; color[i * 3 + 1] = col[1] * j; color[i * 3 + 2] = col[2] * j;
+    size[i] = sz; seed[i] = Math.random() * 100;
+    kind[i] = k; tval[i] = t; delay[i] = dly;
+  }
+
+  var i, y, ang, r, rMax, layer, tier, roll, col;
+  for (i = 0; i < TREE_N; i++) {
+    roll = Math.random();
+    if (roll < 0.008) {                       /* trunk */
+      y = Math.random() * 0.055; ang = Math.random() * Math.PI * 2; r = Math.random() * 0.05;
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, TRUNK, 1.7 + Math.random() * 1.0, 0, 0, Math.random() * 0.2);
+      continue;
+    }
+    y = 1 - Math.sqrt(1 - Math.random());     /* denser toward the wide base */
+    y = Math.min(0.995, y * 0.995 + 0.004);
+    layer = (y * 10) % 1;                     /* tiered branches */
+    tier = 0.84 + 0.30 * Math.pow(1 - layer, 1.6);
+    rMax = treeRadius(y) * tier;
+    ang = Math.random() * Math.PI * 2;
+    if (roll < 0.055) {                       /* ornaments on the surface */
+      r = rMax * (0.96 + Math.random() * 0.07);
+      col = Math.random() < 0.45 ? GOLD : (Math.random() < 0.55 ? RED : SILVER);
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 3.4 + Math.random() * 1.6, 0, 0, 0.1 + Math.random() * 0.4);
+    } else if (roll < 0.16) {                 /* bright branch tips */
+      r = rMax * (0.9 + Math.random() * 0.13);
+      col = Math.random() < 0.72 ? GREENS[5 + (Math.random() < 0.5 ? 1 : 0)] : MINT;
+      put(i, Math.cos(ang) * r, y - 0.006, Math.sin(ang) * r, col, 2.2 + Math.random() * 1.6, 0, 0, Math.random() * 0.45);
+    } else {                                  /* foliage volume, surface-biased */
+      r = rMax * (0.30 + 0.70 * Math.pow(Math.random(), 0.55));
+      var gi = Math.min(GREENS.length - 1, Math.floor(Math.pow(Math.random(), 1.35) * GREENS.length));
+      col = GREENS[gi];
+      put(i, Math.cos(ang) * r, y, Math.sin(ang) * r, col, 2.0 + Math.random() * 1.9, 0, 0, Math.random() * 0.45);
+    }
+  }
+
+  /* two intertwined golden spirals, bottom -> top */
+  for (i = 0; i < SPIRAL_N; i++) {
+    var idx = TREE_N + i;
+    var strand = i % 2;
+    var t = (i / SPIRAL_N) + (Math.random() - 0.5) * 0.004;
+    t = Math.max(0, Math.min(1, t));
+    y = 0.015 + t * 0.955;
+    ang = strand * Math.PI + t * Math.PI * 2 * 2.7;
+    r = treeRadius(y) * 0.99 + 0.032 + (Math.random() - 0.5) * 0.022;
+    col = Math.random() < 0.6 ? GOLD : GOLD2;
+    var sparkle = Math.random() < 0.08;
+    put(idx, Math.cos(ang) * r, y + (Math.random() - 0.5) * 0.008, Math.sin(ang) * r,
+        col, sparkle ? 3.8 + Math.random() * 1.1 : 1.8 + Math.random() * 1.2, 1, t, 0);
+    /* spiral is born in place, revealed by uSpiral */
+    start[idx * 3] = target[idx * 3]; start[idx * 3 + 1] = target[idx * 3 + 1]; start[idx * 3 + 2] = target[idx * 3 + 2];
+  }
+
+  /* faint ground ring */
+  for (i = 0; i < RING_N; i++) {
+    var ri = TREE_N + SPIRAL_N + i;
+    ang = Math.random() * Math.PI * 2;
+    r = 0.62 + Math.pow(Math.random(), 1.6) * 0.46;
+    col = Math.random() < 0.55 ? GOLD2 : GREENS[3];
+    put(ri, Math.cos(ang) * r, 0.002, Math.sin(ang) * r, col, 1.1 + Math.random() * 1.4, 2, 0, 0.25 + Math.random() * 0.3);
+  }
+
+  function buffer(data, name, comps) {
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc[name]);
+    gl.vertexAttribPointer(loc[name], comps, gl.FLOAT, false, 0, 0);
+  }
+  buffer(start, "aStart", 3);
+  buffer(target, "aTarget", 3);
+  buffer(color, "aColor", 3);
+  buffer(size, "aSize", 1);
+  buffer(seed, "aSeed", 1);
+  buffer(delay, "aDelay", 1);
+  buffer(kind, "aKind", 1);
+  buffer(tval, "aT", 1);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  /* ---------------- snow (2D, behind the tree) ---------------- */
+  var flakes = [];
+  function makeSnow(w, h) {
+    var n = Math.round(Math.min(190, Math.max(80, w * h / 9000)));
+    flakes = [];
+    for (var k = 0; k < n; k++) {
+      var c = Math.random();
+      flakes.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 0.7 + Math.random() * 1.9,
+        v: 14 + Math.random() * 34,
+        sway: 8 + Math.random() * 22,
+        ph: Math.random() * Math.PI * 2,
+        a: 0.25 + Math.random() * 0.6,
+        col: c < 0.72 ? "232,236,242" : (c < 0.88 ? "240,215,156" : "190,214,240")
+      });
+    }
+  }
+  function drawSnow(dt, t) {
+    sctx.clearRect(0, 0, W, H);
+    for (var k = 0; k < flakes.length; k++) {
+      var f = flakes[k];
+      f.y += f.v * dt;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      var x = f.x + Math.sin(t * 0.7 + f.ph) * f.sway * 0.14;
+      sctx.beginPath();
+      sctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+      sctx.fillStyle = "rgba(" + f.col + "," + f.a + ")";
+      sctx.fill();
+    }
+  }
+
+  /* ---------------- layout ---------------- */
+  var W = 0, H = 0, dpr = 1, treeH = 0, treeR = 0, baseY = 0, topY = 0;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.75 : 2) * dprScale;
+    [canvas, snowCanvas].forEach(function (c) {
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      c.style.width = W + "px"; c.style.height = H + "px";
+    });
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    var headBottom = head.getBoundingClientRect().bottom;
+    topY = Math.max(H * 0.185, headBottom + H * 0.055);
+    baseY = H - Math.max(112, H * 0.14);
+    treeH = Math.max(240, baseY - topY);
+    treeR = Math.min(W * 0.385, treeH * 0.40);
+    starWrap.style.top = (topY - treeH * 0.012) + "px";
+    makeSnow(W, H);
+  }
+  var dprScale = 1;
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 120); });
+
+  /* ---------------- interaction: mouse move / touch drag ---------------- */
+  var rotY = 0, targetRot = 0, velocity = 0, dragging = false, lastX = 0;
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "mouse" && !dragging) {
+      targetRot = (e.clientX / Math.max(1, W) - 0.5) * Math.PI * 1.9;
+      velocity = 0;
+    } else if (dragging) {
+      var dx = e.clientX - lastX;
+      lastX = e.clientX;
+      targetRot += dx * 0.009;
+      velocity = dx * 0.009;
+    }
+  }, { passive: true });
+  window.addEventListener("pointerdown", function (e) {
+    dragging = true; lastX = e.clientX; velocity = 0;
+  }, { passive: true });
+  function endDrag() { dragging = false; }
+  window.addEventListener("pointerup", endDrag, { passive: true });
+  window.addEventListener("pointercancel", endDrag, { passive: true });
+
+  /* ---------------- render loop ---------------- */
+  var INTRO_MS = reduced ? 1 : 4300;
+  var SPIRAL_START = reduced ? 0 : 2900;
+  var SPIRAL_MS = reduced ? 1 : 2400;
+  var t0 = performance.now(), last = t0;
+  var frames = 0, slowFrames = 0, starOn = false;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var elapsed = now - t0;
+    var t = elapsed / 1000;
+
+    /* adaptive quality: step resolution down if the phone struggles */
+    frames++;
+    if (dt > 0.026 && elapsed > 1500) slowFrames++; else slowFrames = Math.max(0, slowFrames - 1);
+    if (slowFrames > 140 && dprScale > 0.65) { dprScale *= 0.78; slowFrames = 0; resize(); }
+
+    var intro = Math.min(1, elapsed / INTRO_MS);
+    var introEase = 1 - Math.pow(1 - intro, 3);
+    var spiral = Math.max(0, Math.min(1, (elapsed - SPIRAL_START) / SPIRAL_MS));
+    if (!starOn && elapsed > (reduced ? 0 : 3000)) { starWrap.classList.add("on"); starOn = true; }
+
+    if (!dragging && Math.abs(velocity) > 0.00005) {
+      targetRot += velocity;
+      velocity *= Math.pow(0.06, dt); /* inertia decay */
+    }
+    rotY += (targetRot - rotY) * Math.min(1, dt * 5.2);
+    var spin = (1 - introEase) * Math.PI * 2; /* slow 360° fly-in */
+
+    drawSnow(reduced ? 0 : dt, t);
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uni.uTime, t);
+    gl.uniform1f(uni.uIntro, intro);
+    gl.uniform1f(uni.uSpiral, spiral);
+    gl.uniform1f(uni.uRotY, rotY + spin);
+    gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+    gl.uniform2f(uni.uCenter, (W / 2) * dpr, ((topY + baseY) / 2) * dpr);
+    gl.uniform1f(uni.uTreeH, treeH * dpr);
+    gl.uniform1f(uni.uTreeR, treeR * dpr);
+    gl.uniform1f(uni.uBaseY, baseY * dpr);
+    gl.uniform1f(uni.uDpr, dpr / Math.sqrt(dprScale)); /* keep particle coverage when resolution steps down */
+    gl.uniform1f(uni.uPass, 0);
+    gl.drawArrays(gl.POINTS, 0, N);   /* spiral back + tree + ring */
+    gl.uniform1f(uni.uPass, 1);
+    gl.drawArrays(gl.POINTS, TREE_N, SPIRAL_N); /* spiral front */
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
