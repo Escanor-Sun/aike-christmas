@@ -956,14 +956,14 @@
     for (var i = 0; i < particleTotal; i++) {
       var u = i / particleTotal;
       var k, t, ang, r, y;
-      if (u < 0.66) {            /* tree body */
+      if (u < 0.60) {            /* tree body */
         k = 0; t = Math.pow(Math.random(), 0.82);
         ang = Math.random() * Math.PI * 2;
         r = profile(t) * (0.42 + 0.58 * Math.pow(Math.random(), 0.55));
         y = -0.95 + t * 1.86;
         size[i] = 0.9 + Math.random() * 1.15;
         mixv[i] = 0.3 + Math.random() * 0.7;
-      } else if (u < 0.81) {     /* bright spiral bands */
+      } else if (u < 0.80) {     /* bright spiral bands */
         k = 4; t = Math.random();
         var arm = Math.floor(Math.random() * 3);
         ang = t * Math.PI * 2 * 3.1 + arm * (Math.PI * 2 / 3) + (Math.random() - 0.5) * 0.16;
@@ -971,14 +971,14 @@
         y = -0.95 + t * 1.86 + (Math.random() - 0.5) * 0.03;
         size[i] = 1.35 + Math.random() * 1.6;
         mixv[i] = Math.random() * 0.35;
-      } else if (u < 0.88) {     /* ribbon helix */
+      } else if (u < 0.89) {     /* ribbon helix */
         k = 1; t = Math.random();
         ang = t * Math.PI * 2 * 2.6 + 0.7 + (Math.random() - 0.5) * 0.05;
         r = profile(t) * 1.05 + 0.025;
         y = -0.93 + t * 1.8 + (Math.random() - 0.5) * 0.075 * (1 - t * 0.45);
         size[i] = 1.9 + Math.random() * 1.9;
         mixv[i] = Math.random();
-      } else if (u < 0.95) {     /* ground sparkles */
+      } else if (u < 0.96) {     /* ground sparkles */
         k = 2; t = 0;
         ang = Math.random() * Math.PI * 2;
         r = Math.pow(Math.random(), 0.55) * 1.35;
@@ -1014,6 +1014,23 @@
       seed[i] = Math.random();
       kind[i] = k;
       delay[i] = k === 2 ? 0 : (k === 3 ? 0.4 : clamp01(t));
+    }
+    /* Shuffle particle order: kinds are generated in blocks (body,
+       spiral bands, ribbon, ground, dust), so adaptive quality
+       truncating drawCount used to cut the spiral/ribbon off
+       entirely and leave a thin bare cone. Shuffled, any drawCount
+       keeps every kind in proportion, so the main tree always
+       keeps the opening's spiral silver look. */
+    for (var si = particleTotal - 1; si > 0; si--) {
+      var sj = Math.floor(Math.random() * (si + 1));
+      [treePos, scatPos, startPos].forEach(function (arr) {
+        for (var c = 0; c < 3; c++) {
+          var tmp = arr[si * 3 + c]; arr[si * 3 + c] = arr[sj * 3 + c]; arr[sj * 3 + c] = tmp;
+        }
+      });
+      [seed, size, kind, mixv, delay].forEach(function (arr) {
+        var tmp = arr[si]; arr[si] = arr[sj]; arr[sj] = tmp;
+      });
     }
     bufs.treePos = buffer(treePos); bufs.scatPos = buffer(scatPos); bufs.startPos = buffer(startPos);
     bufs.seed = buffer(seed); bufs.size = buffer(size); bufs.kind = buffer(kind);
@@ -1683,7 +1700,7 @@
         qualityStep++;
         if (qualityStep === 1) drawCount = Math.round(particleTotal * 0.72);
         else if (qualityStep === 2) { dprScale = 0.78; resize(); }
-        else drawCount = Math.round(particleTotal * 0.48);
+        else drawCount = Math.round(particleTotal * 0.62);
       }
     }
 
