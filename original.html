@@ -18,14 +18,16 @@
     margin: 0; overflow: hidden; background: #010208; color: #fff;
     font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
     user-select: none; -webkit-user-select: none;
-    --accent: #c9d9f2; --accent-rgb: 201,217,242; --accent-ink: #22334d;
+    --accent: #a8d4ff; --accent-rgb: 168,212,255; --accent-ink: #0d2c4a;
     --top-inset: max(env(safe-area-inset-top, 0px), 12px);
     --bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   body.inapp-chrome { --top-inset: calc(max(env(safe-area-inset-top, 0px), 12px) + 26px); }
   body.file-chrome { --top-inset: calc(max(env(safe-area-inset-top, 0px), 12px) + 70px); }
   #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab;
-    background: linear-gradient(to bottom, #02030f, #050818 55%, #010208); }
+    background: radial-gradient(90% 45% at 50% -8%, rgba(70,255,200,.20), transparent 62%),
+      radial-gradient(70% 38% at 15% 2%, rgba(150,110,255,.22), transparent 65%),
+      linear-gradient(to bottom, #02030f, #050818 55%, #010208); }
   #stage:active { cursor: grabbing; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; z-index: 40; }
@@ -444,7 +446,7 @@
     </div>
     <div class="diy-title">选颜色<span>粒子实时变色</span></div>
     <div class="swatches" id="swatches">
-      <button type="button" class="swatch active" data-color="silver" style="background:radial-gradient(circle at 32% 28%,#fff,#dfe9ff 58%,#93a8d6)" title="银白（基础版）" aria-label="银白"></button>
+      <button type="button" class="swatch active" data-color="silver" style="background:radial-gradient(circle at 32% 28%,#fff,#dfe9ff 58%,#93a8d6)" title="银白" aria-label="银白"></button>
       <button type="button" class="swatch" data-color="#ff4d4d" style="background:radial-gradient(circle at 32% 28%,#ffe3e3,#ff4d4d 58%,#c81f2e)" title="红色" aria-label="红色"></button>
       <button type="button" class="swatch" data-color="#ffc93c" style="background:radial-gradient(circle at 32% 28%,#fff6d8,#ffc93c 58%,#d68f0f)" title="金色" aria-label="金色"></button>
       <button type="button" class="swatch" data-color="#ff7fc4" style="background:radial-gradient(circle at 32% 28%,#ffe3f2,#ff7fc4 58%,#d63d92)" title="粉色" aria-label="粉色"></button>
@@ -453,7 +455,7 @@
       <button type="button" class="swatch" data-color="#a06bff" style="background:radial-gradient(circle at 32% 28%,#efe4ff,#a06bff 58%,#6a2fd6)" title="紫色" aria-label="紫色"></button>
       <button type="button" class="swatch" data-color="#35e0d4" style="background:radial-gradient(circle at 32% 28%,#e0fffc,#35e0d4 58%,#0f9a94)" title="青色" aria-label="青色"></button>
       <label class="custom-color" title="任意颜色自己选"><span class="wheel"></span>自选色
-        <input type="color" id="customColorInput" value="#dfe9ff" aria-label="自选任意颜色" /></label>
+        <input type="color" id="customColorInput" value="#a8d4ff" aria-label="自选任意颜色" /></label>
     </div>
     <div class="diy-title">选挂件<span id="ornCount">已选 1 种</span></div>
     <div class="orn-grid" id="ornGrid"></div>
@@ -662,14 +664,15 @@
   });
 
   /* ---------- palettes ---------- */
-  /* base colour = 基础版里面的银白色: white to pale silver-blue
-     (#dfe9ff, the basic version's 银白 swatch), not a saturated blue.
-     DIY custom colour still recolours the whole tree to one colour. */
+  /* tree look = 基础版原样: 银白极光 (white to #6fa8e8, aurora 0.34)
+     with the basic version's gold/red opening palette.
+     No style/version switchers; DIY custom colour still recolours. */
   var STYLES = {
-    silver:  { name: "银白", a: "#ffffff", b: "#dfe9ff", ribbon: "#eef4ff", star: "#ffffff",
-               accent: "#c9d9f2", ink: "#22334d", aurora: 0.18, ground: "#b9cdea" }
+    silver:  { name: "银白", a: "#ffffff", b: "#6fa8e8", ribbon: "#cfe8ff", star: "#ffffff",
+               accent: "#a8d4ff", ink: "#0d2c4a", aurora: 0.34, ground: "#7fb8ff" }
   };
-  var OPENING_PALETTE = STYLES.silver;
+  var OPENING_PALETTE = { a: "#ffd98c", b: "#ff5a3c", ribbon: "#e8112d", star: "#ffd76e",
+                          accent: "#ffd76e", ink: "#5c3d00", aurora: 1.0, ground: "#ff9a5c" };
   function paletteOf(p) {
     return { a: hexRgb(p.a), b: hexRgb(p.b), ribbon: hexRgb(p.ribbon), star: hexRgb(p.star),
              accent: hexRgb(p.accent), ink: p.ink, aurora: p.aurora, ground: hexRgb(p.ground) };
@@ -927,13 +930,13 @@
       "  if (aKind > 3.5) alpha = 1.0;",
       "  if (aKind > 0.5 && aKind < 1.5){ col = uRibbon; alpha = uRibbonAlpha; }",
       "  else if (aKind > 1.5 && aKind < 2.5){ col = mix(uColB, uRibbon, 0.35); alpha = 0.5; }",
-      "  else if (aKind > 2.5){ col = uColA; alpha = 0.4; }",
+      "  else if (aKind > 2.5){ col = vec3(0.85, 0.92, 1.0); alpha = 0.4; }",
       "  float depthFade = clamp(1.15 - pos.z * 0.45, 0.35, 1.2);",
       "  vColor = col;",
       "  vAlpha = alpha * tw * depthFade * uAlphaMul * uTreeAlpha;",
       "  gl_PointSize = aSize * uSizeMul * uPx * persp;",
       "}"
-    ].join("\n"), POINT_FRAG_SHARP);
+    ].join("\n"), POINT_FRAG);
 
     var isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
     particleTotal = isSmall ? 62000 : 124000;
@@ -1531,6 +1534,9 @@
     document.body.classList.remove("opening");
     form = 1; formTarget = 1; fromScatter = 1;
     ribbonAlpha = 1; treeAlpha = 1;
+    fadeEl.style.transition = "";
+    fadeEl.style.opacity = "0";
+    openingTitle.style.opacity = "0";
     setPaletteTarget(stylePalette());
     syncScatterBtn();
     var hint = $("hint");
@@ -1563,8 +1569,10 @@
     fx.trailHead = -1; fx.trailAlpha = 0; fx.burstT = -1; fx.flake = null;
     fx.ripples = []; fx.fireworks = []; fx.starAlpha = 0; fx.starCenter = null;
     fx.groundAmt = 0; snowAlpha = 0;
-    fadeEl.style.opacity = String(t < 0.55 ? 1 - t / 0.55
-      : (t > V.fadeAt ? clamp01((t - V.fadeAt) / 0.65) : 0));
+    /* no black fade-out at the end: the gathered tree stays on
+       screen and hands straight over to the interactive tree,
+       so the particles never circle, vanish, and leave no tree */
+    fadeEl.style.opacity = String(t < 0.55 ? 1 - t / 0.55 : 0);
     var groundY = groundNdcY();
 
     function trailsPhase(start, dur, alphaMul) {
@@ -1847,9 +1855,8 @@
       gl.uniform3fv(L.uColA, pal.a);
       gl.uniform3fv(L.uColB, pal.b);
       gl.uniform3fv(L.uRibbon, pal.ribbon);
-      /* halo pass: kept faint so grains stay separate */
-      gl.uniform1f(L.uSizeMul, 2.4);
-      gl.uniform1f(L.uAlphaMul, 0.05);
+      gl.uniform1f(L.uSizeMul, 3.1);
+      gl.uniform1f(L.uAlphaMul, 0.08);
       gl.drawArrays(gl.POINTS, 0, drawCount);
       gl.uniform1f(L.uSizeMul, 1.0);
       gl.uniform1f(L.uAlphaMul, 1.0);
